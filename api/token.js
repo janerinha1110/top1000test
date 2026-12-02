@@ -1,7 +1,7 @@
 // Vercel serverless function: swaps the Figma code for a token and returns the user.
 // The client secret stays on the server. Set FIGMA_CLIENT_SECRET in Vercel.
 const CLIENT_ID = "gYHWlKvc4pow9JTnP3OOqY";
-const REDIRECT_URI = "https://top1000.learntube.ai/";
+const REDIRECT_URI = "https://top1000test.vercel.app/";
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
