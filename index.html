@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up | Top 1000</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px;
+      background: #0e0e11; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main {
+      width: 100%; max-width: 380px; padding: 36px 28px; text-align: center;
+      background: #18181d; border: 1px solid #2a2a32; border-radius: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    p { margin: 0 0 24px; color: #a5a5b0; line-height: 1.5; }
+    button {
+      width: 100%; padding: 14px; border: 0; border-radius: 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: #fff; color: #111; font: 600 16px inherit; font-family: inherit;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    img { width: 72px; height: 72px; border-radius: 50%; margin-bottom: 16px; }
+    #error { margin: 16px 0 0; color: #ff7a7a; font-size: 14px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <img id="avatar" alt="" hidden>
+    <h1 id="title">Join Top 1000</h1>
+    <p id="subtitle">Sign up with your Figma account to continue.</p>
+    <button id="login" type="button">
+      <svg width="14" height="20" viewBox="0 0 38 57" aria-hidden="true">
+        <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/>
+        <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.500 38H19v9.5a9.5 9.5 0 1 1-19 0z"/>
+        <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/>
+        <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.500A9.500 9.500 0 0 0 0 9.500z"/>
+        <path fill="#a259ff" d="M0 28.5A9.500 9.500 0 0 0 9.500 38H19V19H9.500A9.500 9.500 0 0 0 0 28.500z"/>
+      </svg>
+      Log in with Figma
+    </button>
+    <p id="error" role="alert" hidden></p>
+  </main>
+
+  <script>
+    const CLIENT_ID = "gYHWlKvc4pow9JTnP3OOqY";
+    const REDIRECT_URI = "https://top1000.learntube.ai/"; // must match the Figma app exactly
+
+    const $ = (id) => document.getElementById(id);
+    const button = $("login");
+
+    function showError(message) {
+      $("error").textContent = message;
+      $("error").hidden = false;
+    }
+
+    function showUser(user) {
+      $("title").textContent = "Welcome, " + user.handle;
+      $("subtitle").textContent = user.email;
+      if (user.img_url) {
+        $("avatar").src = user.img_url;
+        $("avatar").hidden = false;
+      }
+      button.hidden = true;
+    }
+
+    button.addEventListener("click", () => {
+      const state = crypto.randomUUID();
+      sessionStorage.setItem("figma_state", state);
+      const params = new URLSearchParams({
+        client_id: CLIENT_ID,
+        redirect_uri: REDIRECT_URI,
+        scope: "current_user:read",
+        state,
+        response_type: "code",
+      });
+      window.location.href = "https://www.figma.com/oauth?" + params;
+    });
+
+    async function handleCallback() {
+      const query = new URLSearchParams(window.location.search);
+      const code = query.get("code");
+      const error = query.get("error");
+      if (!code && !error) return;
+
+      const expected = sessionStorage.getItem("figma_state");
+      sessionStorage.removeItem("figma_state");
+      history.replaceState(null, "", window.location.pathname); // drop the code from the URL
+
+      if (error) return showError("Figma sign in was cancelled.");
+      if (!expected || query.get("state") !== expected) {
+        return showError("Sign in could not be verified. Please try again.");
+      }
+
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        showUser(data.user);
+      } catch (e) {
+        showError(e.message || "Sign in failed. Please try again.");
+        button.disabled = false;
+      }
+    }
+
+    handleCallback();
+  </script>
+</body>
+</html>
