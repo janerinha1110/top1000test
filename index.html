@@ -24,6 +24,14 @@
     button:disabled { opacity: .6; cursor: wait; }
     img { width: 72px; height: 72px; border-radius: 50%; margin-bottom: 16px; }
     #error { margin: 16px 0 0; color: #ff7a7a; font-size: 14px; }
+    input {
+      width: 100%; margin-bottom: 12px; padding: 13px; border-radius: 10px; font: inherit;
+      border: 1px solid #2a2a32; background: #0e0e11; color: #fff;
+    }
+    h2 { margin: 24px 0 8px; font-size: 18px; overflow-wrap: anywhere; }
+    figure { margin: 0 0 16px; }
+    figure img { width: 100%; height: auto; border-radius: 8px; margin: 0 0 6px; background: #fff; }
+    figcaption { color: #a5a5b0; font-size: 13px; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -42,7 +50,16 @@
       </svg>
       Log in with Figma
     </button>
+    <form id="file-form" hidden>
+      <input id="file-url" type="url" required placeholder="Paste your Figma file link" aria-label="Figma file link">
+      <button id="file-button" type="submit">Show my file</button>
+    </form>
     <p id="error" role="alert" hidden></p>
+    <section id="file" hidden>
+      <h2 id="file-name"></h2>
+      <p id="file-pages"></p>
+      <div id="frames"></div>
+    </section>
   </main>
 
   <script>
@@ -65,6 +82,7 @@
         $("avatar").hidden = false;
       }
       button.hidden = true;
+      $("file-form").hidden = false;
     }
 
     button.addEventListener("click", () => {
@@ -73,7 +91,7 @@
       const params = new URLSearchParams({
         client_id: CLIENT_ID,
         redirect_uri: REDIRECT_URI,
-        scope: "current_user:read",
+        scope: "current_user:read file_content:read",
         state,
         response_type: "code",
       });
@@ -110,6 +128,38 @@
         button.disabled = false;
       }
     }
+
+    function showFile(file) {
+      $("file-name").textContent = file.name;
+      $("file-pages").textContent = "Pages: " + file.pages.join(", ");
+      $("frames").replaceChildren(...file.frames.map((frame) => {
+        const figure = document.createElement("figure");
+        const image = document.createElement("img");
+        image.src = frame.image;
+        image.alt = frame.name;
+        const caption = document.createElement("figcaption");
+        caption.textContent = frame.name;
+        figure.append(image, caption);
+        return figure;
+      }));
+      $("file").hidden = false;
+    }
+
+    $("file-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      $("error").hidden = true;
+      $("file").hidden = true;
+      $("file-button").disabled = true;
+      try {
+        const response = await fetch("/api/file?url=" + encodeURIComponent($("file-url").value));
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        showFile(data);
+      } catch (e) {
+        showError(e.message || "Could not open that file.");
+      }
+      $("file-button").disabled = false;
+    });
 
     handleCallback();
   </script>

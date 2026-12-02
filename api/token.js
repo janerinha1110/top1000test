@@ -40,6 +40,13 @@ module.exports = async (req, res) => {
       return res.status(502).json({ error: "Could not read your Figma profile." });
     }
 
+    // Kept in an HttpOnly cookie so /api/file can use it; page scripts cannot read it.
+    const maxAge = Math.min(Number(token.expires_in) || 3600, 3600);
+    res.setHeader(
+      "Set-Cookie",
+      `figma_token=${encodeURIComponent(token.access_token)}; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=${maxAge}`
+    );
+
     // To save signups, store `me` (id, email, handle) here.
     return res.status(200).json({
       user: { handle: me.handle, email: me.email, img_url: me.img_url },
