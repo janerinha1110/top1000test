@@ -28,10 +28,16 @@
       width: 100%; margin-bottom: 12px; padding: 13px; border-radius: 10px; font: inherit;
       border: 1px solid #2a2a32; background: #0e0e11; color: #fff;
     }
-    h2 { margin: 24px 0 8px; font-size: 18px; overflow-wrap: anywhere; }
-    figure { margin: 0 0 16px; }
-    figure img { width: 100%; height: auto; border-radius: 8px; margin: 0 0 6px; background: #fff; }
-    figcaption { color: #a5a5b0; font-size: 13px; }
+    #count { margin: 24px 0 12px; font-size: 14px; }
+    .card {
+      margin-bottom: 12px; padding: 12px; text-align: left;
+      border: 1px solid #2a2a32; border-radius: 10px; overflow-wrap: anywhere;
+    }
+    .card label { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
+    .card input { width: auto; margin: 0; }
+    .card img { width: 100%; height: auto; border-radius: 8px; margin: 10px 0 0; background: #fff; }
+    .card small { display: block; margin: 8px 0; color: #a5a5b0; }
+    .card button { width: auto; padding: 6px 12px; font-size: 13px; background: #2a2a32; color: #fff; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -52,14 +58,11 @@
     </button>
     <form id="file-form" hidden>
       <input id="file-url" type="url" required placeholder="Paste your Figma file link" aria-label="Figma file link">
-      <button id="file-button" type="submit">Show my file</button>
+      <button id="file-button" type="submit">Add file</button>
     </form>
     <p id="error" role="alert" hidden></p>
-    <section id="file" hidden>
-      <h2 id="file-name"></h2>
-      <p id="file-pages"></p>
-      <div id="frames"></div>
-    </section>
+    <p id="count" hidden></p>
+    <div id="files"></div>
   </main>
 
   <script>
@@ -129,32 +132,62 @@
       }
     }
 
-    function showFile(file) {
-      $("file-name").textContent = file.name;
-      $("file-pages").textContent = "Pages: " + file.pages.join(", ");
-      $("frames").replaceChildren(...file.frames.map((frame) => {
-        const figure = document.createElement("figure");
+    function updateCount() {
+      const total = $("files").children.length;
+      const selected = $("files").querySelectorAll("input:checked").length;
+      $("count").textContent = selected + " of " + total + " files selected";
+      $("count").hidden = total === 0;
+    }
+
+    function addCard(file) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.key = file.key;
+
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = true;
+      checkbox.addEventListener("change", updateCount);
+      label.append(checkbox, file.name);
+      card.append(label);
+
+      const source = file.thumbnail || (file.frames[0] && file.frames[0].image);
+      if (source) {
         const image = document.createElement("img");
-        image.src = frame.image;
-        image.alt = frame.name;
-        const caption = document.createElement("figcaption");
-        caption.textContent = frame.name;
-        figure.append(image, caption);
-        return figure;
-      }));
-      $("file").hidden = false;
+        image.src = source;
+        image.alt = "";
+        card.append(image);
+      }
+
+      const pages = document.createElement("small");
+      pages.textContent = "Pages: " + file.pages.join(", ");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.addEventListener("click", () => {
+        card.remove();
+        updateCount();
+      });
+      card.append(pages, remove);
+
+      $("files").append(card);
+      updateCount();
     }
 
     $("file-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       $("error").hidden = true;
-      $("file").hidden = true;
       $("file-button").disabled = true;
       try {
         const response = await fetch("/api/file?url=" + encodeURIComponent($("file-url").value));
         const data = await response.json();
         if (!response.ok) throw new Error(data.error);
-        showFile(data);
+        if ([...$("files").children].some((card) => card.dataset.key === data.key)) {
+          throw new Error("That file is already in your list.");
+        }
+        addCard(data);
+        $("file-url").value = "";
       } catch (e) {
         showError(e.message || "Could not open that file.");
       }

@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
       }
     }
 
-    return res.status(200).json({ name: file.name, pages: pages.map((page) => page.name), frames });
+    return res.status(200).json({ key, thumbnail: file.thumbnailUrl, name: file.name, pages: pages.map((page) => page.name), frames });
   } catch (e) {
     console.error(e);
     return res.status(500).json({ error: "Something went wrong. Please try again." });
