@@ -19,25 +19,33 @@
     button {
       width: 100%; padding: 14px; border: 0; border-radius: 10px; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 10px;
-      background: #fff; color: #111; font: 600 16px inherit; font-family: inherit;
+      background: #fff; color: #111; font-family: inherit; font-size: 16px; font-weight: 600;
     }
     button:disabled { opacity: .6; cursor: wait; }
     img { width: 72px; height: 72px; border-radius: 50%; margin-bottom: 16px; }
     #error { margin: 16px 0 0; color: #ff7a7a; font-size: 14px; }
-    input {
-      width: 100%; margin-bottom: 12px; padding: 13px; border-radius: 10px; font: inherit;
-      border: 1px solid #2a2a32; background: #0e0e11; color: #fff;
+    main.wide { max-width: 720px; }
+    label[for="file-urls"] { display: block; margin-bottom: 8px; text-align: left; font-weight: 600; }
+    textarea {
+      width: 100%; min-height: 120px; resize: vertical; padding: 13px; border-radius: 10px;
+      font-family: inherit; font-size: 14px; line-height: 1.6;
+      border: 1px dashed #4a4a58; background: #0e0e11; color: #fff;
     }
-    #count { margin: 24px 0 12px; font-size: 14px; }
+    textarea:focus { outline: none; border-color: #a259ff; border-style: solid; }
+    .hint { margin: 6px 0 12px; font-size: 13px; text-align: left; }
+    #problems { margin: 12px 0 0; padding: 0; list-style: none; color: #ff7a7a; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
+    #count { margin: 24px 0 12px; font-size: 14px; text-align: left; }
+    #files { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; text-align: left; }
     .card {
-      margin-bottom: 12px; padding: 12px; text-align: left;
-      border: 1px solid #2a2a32; border-radius: 10px; overflow-wrap: anywhere;
+      display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow-wrap: anywhere;
+      border: 1px solid #2a2a32; border-radius: 12px;
     }
-    .card label { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
-    .card input { width: auto; margin: 0; }
-    .card img { width: 100%; height: auto; border-radius: 8px; margin: 10px 0 0; background: #fff; }
-    .card small { display: block; margin: 8px 0; color: #a5a5b0; }
-    .card button { width: auto; padding: 6px 12px; font-size: 13px; background: #2a2a32; color: #fff; }
+    .card:has(input:checked) { border-color: #a259ff; }
+    .card .thumb { width: 100%; aspect-ratio: 16 / 10; margin: 0; border-radius: 8px; object-fit: cover; background: #2a2a32; }
+    .card label { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .card input { margin: 3px 0 0; accent-color: #a259ff; }
+    .card small { color: #a5a5b0; }
+    .card button { width: auto; align-self: flex-start; margin-top: auto; padding: 6px 12px; font-size: 13px; background: #2a2a32; color: #fff; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -57,10 +65,13 @@
       Log in with Figma
     </button>
     <form id="file-form" hidden>
-      <input id="file-url" type="url" required placeholder="Paste your Figma file link" aria-label="Figma file link">
-      <button id="file-button" type="submit">Add file</button>
+      <label for="file-urls">Add your design files</label>
+      <textarea id="file-urls" required placeholder="https://www.figma.com/design/...&#10;https://www.figma.com/design/..."></textarea>
+      <p class="hint">Paste up to 5 file links, one per line. In Figma: Share, then Copy link.</p>
+      <button id="file-button" type="submit">Add files</button>
     </form>
     <p id="error" role="alert" hidden></p>
+    <ul id="problems" role="alert"></ul>
     <p id="count" hidden></p>
     <div id="files"></div>
   </main>
@@ -86,6 +97,7 @@
       }
       button.hidden = true;
       $("file-form").hidden = false;
+      document.querySelector("main").classList.add("wide");
     }
 
     button.addEventListener("click", () => {
@@ -144,21 +156,21 @@
       card.className = "card";
       card.dataset.key = file.key;
 
+      const source = file.thumbnail || (file.frames[0] && file.frames[0].image);
+      const image = document.createElement(source ? "img" : "div");
+      image.className = "thumb";
+      if (source) {
+        image.src = source;
+        image.alt = "";
+      }
+
       const label = document.createElement("label");
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.checked = true;
       checkbox.addEventListener("change", updateCount);
       label.append(checkbox, file.name);
-      card.append(label);
-
-      const source = file.thumbnail || (file.frames[0] && file.frames[0].image);
-      if (source) {
-        const image = document.createElement("img");
-        image.src = source;
-        image.alt = "";
-        card.append(image);
-      }
+      card.append(image, label);
 
       const pages = document.createElement("small");
       pages.textContent = "Pages: " + file.pages.join(", ");
@@ -175,23 +187,47 @@
       updateCount();
     }
 
+    const MAX_FILES = 5;
+
+    function addProblem(link, message) {
+      const item = document.createElement("li");
+      item.textContent = link + ": " + message;
+      $("problems").append(item);
+    }
+
     $("file-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       $("error").hidden = true;
+      $("problems").replaceChildren();
+      const links = [...new Set($("file-urls").value.split(/\s+/).filter(Boolean))];
+      const failed = [];
       $("file-button").disabled = true;
-      try {
-        const response = await fetch("/api/file?url=" + encodeURIComponent($("file-url").value));
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error);
-        if ([...$("files").children].some((card) => card.dataset.key === data.key)) {
-          throw new Error("That file is already in your list.");
+      $("file-urls").readOnly = true;
+
+      // One at a time, to go easy on Figma's request limit.
+      for (const [index, link] of links.entries()) {
+        $("file-button").textContent = "Adding " + (index + 1) + " of " + links.length + "...";
+        try {
+          if ($("files").children.length >= MAX_FILES) {
+            throw new Error("You can add up to " + MAX_FILES + " files.");
+          }
+          const response = await fetch("/api/file?url=" + encodeURIComponent(link));
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error);
+          if ([...$("files").children].some((card) => card.dataset.key === data.key)) {
+            throw new Error("Already in your list.");
+          }
+          addCard(data);
+        } catch (e) {
+          failed.push(link);
+          addProblem(link, e.message || "Could not open that file.");
         }
-        addCard(data);
-        $("file-url").value = "";
-      } catch (e) {
-        showError(e.message || "Could not open that file.");
       }
+
+      $("file-urls").value = failed.join("\n"); // keep only the links that need fixing
+      $("file-urls").readOnly = false;
       $("file-button").disabled = false;
+      $("file-button").textContent = "Add files";
     });
 
     handleCallback();
