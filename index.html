@@ -3,319 +3,476 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Top 1000 | Add your design work</title>
+  <title>India's Top 1000 Designers | LearnTube.ai</title>
+  <link rel="icon" href="/assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f5f5f3;
+      --bg: #f3f4f6;
       --surface: #ffffff;
-      --text: #121212;
-      --muted: #6b6b68;
-      --faint: #9a9a96;
-      --line: #e6e6e2;
-      --line-strong: #d4d4cf;
-      --accent: #4f46e5;
-      --accent-soft: #eef0ff;
-      --danger: #c2362b;
-      --danger-soft: #fdf1ef;
-      --radius: 14px;
-      --shadow: 0 1px 2px rgba(18, 18, 18, .04), 0 8px 24px rgba(18, 18, 18, .06);
+      --surface-2: #f7f8f9;
+      --ink: #0a1520;
+      --text-2: #3d4650;
+      --muted: #5c6670;
+      --faint: #677380;      /* darkened from #8C96A0 so small text passes 4.5:1 */
+      --line: #d5d9de;
+      --line-soft: #edeef0;
+      --green: #7fc241;
+      --green-ink: #3f7418;
+      --green-soft: rgba(127, 194, 65, .12);
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --shadow: 0 1px 2px rgba(10, 21, 32, .04), 0 12px 32px rgba(10, 21, 32, .06);
+      --display: "Inter Tight", Inter, system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     html { -webkit-font-smoothing: antialiased; }
-    body {
-      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
-      font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-feature-settings: "cv11", "ss01";
-    }
-    button, input, textarea { font: inherit; color: inherit; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input { font: inherit; color: inherit; }
     button { cursor: pointer; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
     [hidden] { display: none !important; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    /* Top bar */
-    .bar {
-      display: flex; align-items: center; justify-content: space-between;
-      max-width: 1040px; margin: 0 auto; padding: 20px 24px;
-    }
-    .wordmark { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; }
-    .wordmark span {
-      display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
-      background: var(--text); color: #fff; font-size: 12px; letter-spacing: 0;
-    }
-    .user-chip {
-      display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px;
-      border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px;
-    }
-    .avatar {
-      display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-      background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; overflow: hidden;
-    }
+    /* Nav */
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 40px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; text-decoration: none; }
+    .logo img { width: 30px; height: 30px; border-radius: 7px; }
+    .btn-ghost { height: 36px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; font-weight: 500; }
+    .btn-ghost:hover { border-color: var(--faint); }
+    .user-chip { display: flex; align-items: center; gap: 10px; padding: 3px 14px 3px 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 500; }
+    .avatar { display: grid; place-items: center; flex: none; border-radius: 50%; background: #f7e394; color: var(--ink); font-weight: 700; overflow: hidden; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .user-chip .avatar { width: 30px; height: 30px; font-size: 12px; }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid transparent;
-      font-weight: 600; transition: background .15s, border-color .15s, opacity .15s;
+    /* Shared */
+    .display { margin: 0; font-family: var(--display); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; text-wrap: balance; }
+    .sub { margin: 10px 0 0; color: var(--muted); font-size: 16px; text-wrap: pretty; }
+    .card { background: var(--surface); border-radius: 24px; box-shadow: var(--shadow); }
+    .btn-green {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 24px;
+      border: 0; border-radius: 12px; background: var(--green); color: var(--ink); font-size: 17px; font-weight: 600;
+      transition: filter .15s, opacity .15s;
     }
-    .btn-primary { background: var(--text); color: #fff; }
-    .btn-primary:hover { background: #2a2a2a; }
-    .btn-secondary { background: var(--surface); border-color: var(--line-strong); }
-    .btn-secondary:hover { border-color: var(--faint); }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
-    .link-btn { padding: 0; border: 0; background: none; color: var(--accent); font-weight: 600; }
-    .link-btn:hover { text-decoration: underline; }
+    .btn-green:hover { filter: brightness(.95); }
+    .btn-green:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+    .link-green { padding: 0; border: 0; background: none; color: var(--green-ink); font-weight: 600; text-decoration: none; }
+    .link-green:hover { text-decoration: underline; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--green-soft); color: var(--green-ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .pill.check::before { width: 10px; height: 6px; border-radius: 0; background: none; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg); }
+    .alert { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
 
-    /* Sign in */
-    .signin { display: grid; place-items: center; min-height: calc(100vh - 140px); padding: 24px; }
-    .signin-card {
-      width: 100%; max-width: 420px; padding: 40px 36px; text-align: center;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
-    }
-    .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
-    h1 { margin: 0; text-wrap: balance; font-size: 32px; line-height: 1.15; letter-spacing: -.025em; }
-    .lead { margin: 12px 0 28px; text-wrap: pretty; color: var(--muted); }
-    .signin .btn { width: 100%; height: 48px; }
-    .fine { margin: 16px 0 0; color: var(--faint); font-size: 13px; }
+    /* Stepper */
+    .stepper { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+    .stepper li { display: flex; align-items: center; gap: 8px; color: var(--faint); white-space: nowrap; }
+    .stepper li + li::before { content: ""; width: 32px; height: 1px; margin-right: 4px; background: var(--line); }
+    .dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); font-size: 10px; font-weight: 700; }
+    .stepper .active { color: var(--ink); font-weight: 600; }
+    .stepper .active .dot { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .stepper .done { color: var(--muted); }
+    .stepper .done .dot { border-color: var(--green); background: var(--green); color: transparent; position: relative; }
+    .stepper .done .dot::after { content: ""; position: absolute; width: 8px; height: 4px; border: solid var(--ink); border-width: 0 0 1.6px 1.6px; transform: translateY(-1px) rotate(-45deg); }
 
-    /* Workspace */
-    .workspace { max-width: 760px; margin: 0 auto; padding: 24px 24px 80px; }
-    .workspace h1 { font-size: 30px; }
-    .panel {
-      margin-top: 28px; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 18px; box-shadow: var(--shadow); overflow: hidden;
-    }
-    .tabs { display: flex; gap: 4px; padding: 6px; margin: 16px 16px 0; background: var(--bg); border-radius: 11px; }
-    .tab {
-      flex: 1; height: 36px; border: 0; border-radius: 8px; background: none;
-      color: var(--muted); font-size: 14px; font-weight: 600;
-    }
-    .tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(18,18,18,.08); }
-    .tab-body { padding: 16px; }
-    textarea {
-      display: block; width: 100%; min-height: 128px; padding: 14px; resize: vertical;
-      border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface);
-      font-size: 14px; line-height: 1.7;
-    }
-    textarea::placeholder { color: var(--faint); }
-    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; }
-    .hint { margin: 0; color: var(--muted); font-size: 13px; }
-    .hint b { color: var(--text); font-weight: 600; }
+    /* Landing */
+    .landing { padding: 0 32px 48px; }
+    .hero { max-width: 1376px; margin: 0 auto; padding: 72px 56px 56px; }
+    .hero h1 { font-size: clamp(44px, 7.4vw, 104px); max-width: 960px; }
+    .highlight { display: inline-block; padding: 0 18px; border-radius: 14px; background: var(--green); }
+    .hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line-soft); }
+    .hero-foot p { max-width: 520px; margin: 0; color: var(--muted); font-size: 17px; }
+    .how { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1376px; margin: 20px auto 0; padding: 18px 28px; border-radius: 16px; background: var(--surface); }
+    .how h2 { margin: 0; font-size: 14px; }
+    .how ol { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--text-2); counter-reset: how; }
+    .how li { display: flex; align-items: center; gap: 8px; counter-increment: how; }
+    .how li::before { content: counter(how); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--green-soft); color: var(--green-ink); font-size: 11px; font-weight: 700; }
 
-    .dropzone {
-      display: grid; place-items: center; gap: 6px; padding: 36px 20px; text-align: center;
-      border: 1.5px dashed var(--line-strong); border-radius: 12px; background: #fafaf8;
-      transition: border-color .15s, background .15s;
-    }
-    .dropzone.over { border-color: var(--accent); background: var(--accent-soft); }
-    .drop-icon {
-      display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 6px;
-      border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
-    }
-    .drop-title { margin: 0; font-weight: 600; }
-    .drop-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
-    .drop-actions .btn { height: 38px; font-size: 14px; }
+    /* Centered auth card (screens 02 and 03) */
+    .center { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 64px 24px 48px; }
+    .auth { width: 100%; max-width: 560px; padding: 48px 48px 40px; text-align: center; }
+    .auth h1 { font-size: 40px; }
+    .badges { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 32px; }
+    .badges img, .badges svg { width: 64px; height: 64px; border-radius: 16px; }
+    .link-dots { display: flex; gap: 6px; }
+    .link-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.2s infinite ease-in-out; }
+    .link-dots i:nth-child(2) { animation-delay: .15s; } .link-dots i:nth-child(3) { animation-delay: .3s; }
+    .link-dots i:nth-child(4) { animation-delay: .45s; } .link-dots i:nth-child(5) { animation-delay: .6s; }
+    @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+    .link-done { display: flex; align-items: center; }
+    .link-done::before, .link-done::after { content: ""; width: 16px; height: 2px; background: var(--green); }
+    .tick { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green); }
+    .tick::after { content: ""; width: 10px; height: 5px; margin-top: -2px; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+    .checklist { margin: 28px 0 0; padding: 0; list-style: none; border-radius: 14px; background: var(--surface-2); text-align: left; }
+    .checklist li { display: flex; align-items: center; gap: 12px; padding: 13px 16px; color: var(--faint); font-size: 14px; }
+    .checklist li + li { border-top: 1px solid var(--line-soft); }
+    .checklist .ring { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--line); }
+    .checklist .now { color: var(--ink); font-weight: 600; }
+    .checklist .now .ring { border: 2px solid var(--green); border-top-color: transparent; animation: spin .9s linear infinite; }
+    .checklist .ok { color: var(--ink); }
+    .checklist .ok .ring { position: relative; border: 0; background: var(--green); }
+    .checklist .ok .ring::after { content: ""; position: absolute; left: 6px; top: 6px; width: 9px; height: 5px; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .auth-foot { margin: 24px 0 0; color: var(--muted); font-size: 14px; }
+    .cancel { margin-top: 8px; padding: 4px 8px; border: 0; background: none; color: var(--faint); font-size: 14px; }
+    .cancel:hover { color: var(--ink); }
+    .note { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 13px; }
 
-    .problems { margin: 0; padding: 0 16px; list-style: none; }
-    .problems li {
-      display: flex; gap: 8px; margin-bottom: 8px; padding: 10px 12px; border-radius: 10px;
-      background: var(--danger-soft); color: var(--danger); font-size: 13px; overflow-wrap: anywhere;
-    }
+    .account { margin-top: 28px; border: 1px solid var(--line-soft); border-radius: 14px; overflow: hidden; text-align: left; }
+    .account-head { display: flex; align-items: center; gap: 14px; padding: 16px 16px 16px 18px; }
+    .account .avatar { width: 44px; height: 44px; font-size: 15px; }
+    .account-name { margin: 0; font-size: 16px; font-weight: 600; }
+    .account-mail { margin: 0; color: var(--faint); font-size: 13px; overflow-wrap: anywhere; }
+    .account-head .pill { margin-left: auto; }
+    .perm { margin: 0; padding: 12px 18px; list-style: none; background: var(--surface-2); border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 13px; }
+    .perm li { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+    .auth .btn-green { width: 100%; margin-top: 24px; }
 
-    .list-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 16px 20px; border-top: 1px solid var(--line);
-    }
-    .list-head h2 { margin: 0; font-size: 15px; }
-    .list-head p { margin: 0; color: var(--muted); font-size: 13px; }
-    .files { margin: 0; padding: 0; list-style: none; }
-    .file {
-      display: grid; grid-template-columns: auto 72px 1fr auto; align-items: center; gap: 14px;
-      padding: 12px 20px; border-top: 1px solid var(--line); transition: background .15s;
-    }
-    .file:hover { background: #fafaf8; }
-    .file input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-    .thumb {
-      width: 72px; height: 48px; border-radius: 8px; border: 1px solid var(--line);
-      background: var(--bg); object-fit: cover; display: grid; place-items: center;
-      color: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: .04em;
-    }
-    .file-name { margin: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; cursor: pointer; }
-    .meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
-    .badge {
-      padding: 1px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line);
-      color: var(--text); font-size: 12px; font-weight: 500;
-    }
-    .icon-btn {
-      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
-      border: 0; background: none; color: var(--faint);
-    }
-    .icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
-    .empty { padding: 36px 20px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 14px; }
+    /* Add projects (screen 04) */
+    .projects { max-width: 1440px; margin: 0 auto; padding: 24px 32px 32px; }
+    .projects-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 0 8px 28px; }
+    .projects-head h1 { font-size: 48px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+    .panel { padding: 28px; }
+    .panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+    .panel-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    .panel-head span { color: var(--faint); font-size: 13px; }
+    .slots { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .project { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 14px 14px 14px 16px; border: 1px solid var(--line-soft); border-radius: 14px; }
+    .project-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--surface-2); overflow: hidden; }
+    .project-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .project-icon b { font-size: 10px; letter-spacing: .04em; color: var(--muted); }
+    .project-name { margin: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .project-meta { margin: 2px 0 0; color: var(--faint); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .x { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--faint); }
+    .x:hover { background: var(--danger-soft); color: var(--danger); }
+    .entry { display: flex; align-items: center; gap: 10px; height: 62px; padding: 0 12px 0 16px; border: 1.5px solid var(--ink); border-radius: 14px; }
+    .entry.busy { border-color: var(--green); }
+    .entry input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; font-size: 15px; }
+    .entry input::placeholder { color: var(--faint); }
+    .btn-paste { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface-2); font-size: 14px; font-weight: 600; }
+    .btn-paste:hover { background: var(--line-soft); }
+    .empty-slot { display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 16px; border: 1.5px dashed var(--line); border-radius: 14px; color: var(--faint); font-size: 14px; }
+    .upload { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); font-size: 14px; color: var(--muted); transition: background .15s, box-shadow .15s; }
+    .upload.over { background: var(--green-soft); box-shadow: inset 0 0 0 1.5px var(--green); }
+    .upload strong { color: var(--ink); font-weight: 600; }
+    .upload-actions { display: flex; gap: 8px; flex: none; }
+    .upload-actions button { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 13px; font-weight: 600; }
+    .upload-actions button:hover { border-color: var(--faint); }
+    .problems { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .problems li { padding: 10px 14px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 13px; overflow-wrap: anywhere; }
+    .panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+    .panel-foot p { margin: 0; color: var(--faint); font-size: 14px; }
+    .panel-foot .btn-green { height: 50px; }
+    .toast { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: right; }
 
-    @media (max-width: 560px) {
-      .bar { padding: 16px; }
+    .help h2 { margin: 0 0 16px; font-size: 17px; font-weight: 600; }
+    .mock { padding: 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--line-soft); font-size: 12px; }
+    .mock-bar { display: flex; align-items: center; justify-content: space-between; margin: -12px -12px 12px; padding: 10px 12px; border-radius: 12px 12px 0 0; background: var(--surface); }
+    .mock-share { height: 24px; padding: 0 10px; border-radius: 6px; background: #0d6efd; color: #fff; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #0d6efd; }
+    .mock-panel { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 10px; background: var(--surface); box-shadow: 0 6px 18px rgba(10, 21, 32, .1); font-weight: 600; }
+    .mock-copy { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1.5px solid var(--green); border-radius: 6px; color: #0a58ca; font-weight: 600; }
+    .steps { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; counter-reset: s; font-size: 15px; color: var(--text-2); }
+    .steps li { display: flex; gap: 12px; counter-increment: s; }
+    .steps li::before { content: counter(s); display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--green-soft); color: var(--green-ink); font-size: 11px; font-weight: 700; }
+    .tip { margin-top: 28px; padding: 16px; border-radius: 12px; background: var(--surface-2); }
+    .tip h3 { margin: 0 0 4px; font-size: 14px; }
+    .tip p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 1000px) {
+      .grid { grid-template-columns: 1fr; }
+      .projects-head { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .nav { padding: 0 16px; }
       .user-chip .name { display: none; }
-      .user-chip { padding: 4px; }
-      .workspace { padding: 12px 16px 60px; }
-      h1, .workspace h1 { font-size: 26px; }
-      .signin-card { padding: 32px 22px; }
-      .row { flex-direction: column; align-items: stretch; }
-      .file { grid-template-columns: auto 56px 1fr auto; gap: 10px; padding: 12px 14px; }
-      .thumb { width: 56px; height: 40px; }
+      .user-chip { padding: 3px; }
+      .landing { padding: 0 12px 32px; }
+      .hero { padding: 40px 24px 28px; }
+      .hero-foot, .how, .panel-foot, .upload { flex-direction: column; align-items: stretch; }
+      .center { padding: 32px 12px; }
+      .auth { padding: 32px 22px 28px; }
+      .auth h1 { font-size: 32px; }
+      .projects { padding: 12px 12px 24px; }
+      .projects-head h1 { font-size: 36px; }
+      .panel { padding: 20px 16px; }
+      .stepper { gap: 6px; font-size: 12px; }
+      .stepper li + li::before { width: 12px; }
+      .stepper .label { display: none; }
+      .stepper .active .label { display: inline; }
+      .project { grid-template-columns: 40px minmax(0, 1fr) auto; }
+      .project .pill { display: none; }
     }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
-  <header class="bar">
-    <div class="wordmark"><span>1K</span>Top 1000</div>
+  <header class="nav">
+    <a class="logo" href="/"><img src="/assets/logo.png" alt="">LearnTube.ai</a>
+    <button class="btn-ghost" id="nav-signin" type="button">Sign in</button>
     <div class="user-chip" id="user-chip" hidden>
-      <div class="avatar" id="avatar" aria-hidden="true"></div>
-      <span class="name" id="user-name"></span>
+      <span class="avatar" id="chip-avatar" aria-hidden="true"></span>
+      <span class="name" id="chip-name"></span>
     </div>
   </header>
 
-  <!-- Step 1: sign in -->
-  <main class="signin" id="signin">
-    <div class="signin-card">
-      <p class="eyebrow">Top 1000 · Design</p>
-      <h1>Show us your best work</h1>
-      <p class="lead">Connect Figma, then choose the files you want to be assessed on.</p>
-      <button class="btn btn-primary" id="login" type="button">
-        <svg width="12" height="18" viewBox="0 0 38 57" aria-hidden="true">
-          <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/>
-          <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/>
-          <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/>
-          <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/>
-          <path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/>
-        </svg>
-        <span id="login-label">Continue with Figma</span>
-      </button>
-      <p class="fine">We only read the files you choose. Nothing is changed in your Figma.</p>
-      <ul class="problems" id="login-error" role="alert" style="padding:0;margin-top:16px"></ul>
-    </div>
+  <!-- 01 Landing (hero only) -->
+  <main class="landing" id="screen-landing">
+    <section class="hero card">
+      <h1 class="display">Are you one of India's <span class="highlight">Top 1000</span> designers?</h1>
+      <div class="hero-foot">
+        <p>The list goes up on billboards across Mumbai and Delhi, and in front of 1270+ recruiters. Apply with your Figma files. It takes under 20 minutes.</p>
+        <button class="btn-green connect" type="button">
+          <svg width="12" height="18" viewBox="0 0 38 57" aria-hidden="true"><path fill="currentColor" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0zM0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0zM19 0v19h9.5a9.5 9.5 0 1 0 0-19H19zM0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5zM0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
+          Connect Figma to apply
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+      <p class="alert" id="landing-error" role="alert" hidden style="margin-top:20px"></p>
+    </section>
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How to apply</h2>
+      <ol>
+        <li>Connect Figma</li>
+        <li>Add up to 5 projects</li>
+        <li>We read your files</li>
+        <li>Answer 20 questions, about 20 min</li>
+      </ol>
+    </section>
   </main>
 
-  <!-- Step 2: add work -->
-  <main class="workspace" id="workspace" hidden>
-    <h1>Add your design work</h1>
-    <p class="lead" style="margin-bottom:0">Paste Figma links, or upload <b>.fig</b> files and whole folders. Tick the ones you want assessed.</p>
-
-    <section class="panel" aria-label="Add files">
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" id="tab-links" aria-selected="true" aria-controls="panel-links" type="button">Figma links</button>
-        <button class="tab" role="tab" id="tab-upload" aria-selected="false" aria-controls="panel-upload" type="button" tabindex="-1">Upload .fig files</button>
+  <!-- 02 Connecting Figma -->
+  <main class="center" id="screen-connecting" hidden>
+    <ol class="stepper" aria-label="Progress">
+      <li class="active" aria-current="step"><span class="dot">1</span><span class="label">Connect Figma</span></li>
+      <li><span class="dot">2</span><span class="label">Add projects</span></li>
+      <li><span class="dot">3</span><span class="label">Take quiz</span></li>
+    </ol>
+    <section class="auth card" aria-live="polite">
+      <div class="badges">
+        <img src="/assets/learntube-badge.png" alt="LearnTube">
+        <span class="link-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <img src="/assets/figma-badge.svg" alt="Figma">
       </div>
+      <h1 class="display">Connecting to Figma...</h1>
+      <p class="sub" id="connect-sub">Finish signing in on the Figma tab we opened. We only ask to read files you choose to share.</p>
+      <ul class="checklist">
+        <li id="c1"><span class="ring"></span>Opened Figma sign-in</li>
+        <li id="c2"><span class="ring"></span>Waiting for you to click Allow access</li>
+        <li id="c3"><span class="ring"></span>Checking your account</li>
+      </ul>
+      <p class="alert" id="connect-error" role="alert" hidden style="margin-top:16px"></p>
+      <p class="auth-foot">Tab didn't open? <a class="link-green" id="same-tab" href="#">Open Figma sign-in &#8599;</a></p>
+      <button class="cancel" id="cancel" type="button">Cancel</button>
+    </section>
+    <p class="note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Read-only. We can't edit, comment on or delete anything in your Figma.
+    </p>
+  </main>
 
-      <form class="tab-body" id="panel-links" role="tabpanel" aria-labelledby="tab-links">
-        <label class="sr-only" for="file-urls">Figma file links, one per line</label>
-        <textarea id="file-urls" required placeholder="https://www.figma.com/design/...&#10;https://www.figma.com/design/..."></textarea>
-        <div class="row">
-          <p class="hint">One link per line. In Figma: <b>Share</b>, then <b>Copy link</b>.</p>
-          <button class="btn btn-primary" id="file-button" type="submit">Add links</button>
-        </div>
-      </form>
-
-      <div class="tab-body" id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" hidden>
-        <div class="dropzone" id="dropzone">
-          <div class="drop-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+  <!-- 03 Figma connected -->
+  <main class="center" id="screen-connected" hidden>
+    <ol class="stepper" aria-label="Progress">
+      <li class="done"><span class="dot">1</span><span class="label">Connect Figma</span></li>
+      <li class="active" aria-current="step"><span class="dot">2</span><span class="label">Add projects</span></li>
+      <li><span class="dot">3</span><span class="label">Take quiz</span></li>
+    </ol>
+    <section class="auth card">
+      <div class="badges">
+        <img src="/assets/learntube-badge.png" alt="LearnTube">
+        <span class="link-done" aria-hidden="true"><span class="tick"></span></span>
+        <img src="/assets/figma-badge.svg" alt="Figma">
+      </div>
+      <h1 class="display" id="connected-title">You're connected.</h1>
+      <p class="sub">Next, add up to five projects you'd like us to build your quiz from.</p>
+      <div class="account">
+        <div class="account-head">
+          <span class="avatar" id="acct-avatar" aria-hidden="true"></span>
+          <div>
+            <p class="account-name" id="acct-name"></p>
+            <p class="account-mail" id="acct-mail"></p>
           </div>
-          <p class="drop-title">Drop .fig files or a folder here</p>
-          <p class="hint">In Figma: <b>File</b>, then <b>Save local copy</b>.</p>
-          <div class="drop-actions">
-            <button class="btn btn-secondary" type="button" id="pick-files">Choose files</button>
-            <button class="btn btn-secondary" type="button" id="pick-folder">Choose folder</button>
+          <span class="pill">Connected</span>
+        </div>
+        <ul class="perm">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read only the files you link</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 3l4 4L7 21H3v-4z"/><path d="M3 3l18 18"/></svg>Can't edit, comment on or delete anything</li>
+        </ul>
+      </div>
+      <button class="btn-green" id="to-projects" type="button">Add your projects <span aria-hidden="true">&rarr;</span></button>
+      <p class="auth-foot">Not you? <button class="link-green" id="switch-account" type="button">Use a different Figma account</button></p>
+    </section>
+  </main>
+
+  <!-- 04 Add projects -->
+  <main class="projects" id="screen-projects" hidden>
+    <div class="projects-head">
+      <div>
+        <h1 class="display">Add up to five projects</h1>
+        <p class="sub">Paste Figma links to work you led. We'll read only these files and build your quiz from them.</p>
+      </div>
+      <ol class="stepper" aria-label="Progress">
+        <li class="done"><span class="dot">1</span><span class="label">Connect Figma</span></li>
+        <li class="active" aria-current="step"><span class="dot">2</span><span class="label">Add projects</span></li>
+        <li><span class="dot">3</span><span class="label">Take quiz</span></li>
+      </ol>
+    </div>
+
+    <div class="grid">
+      <section class="panel card" id="drop-target" aria-labelledby="projects-title">
+        <div class="panel-head">
+          <h2 id="projects-title">Your projects</h2>
+          <span id="count" aria-live="polite">0 of 5 added</span>
+        </div>
+        <ul class="slots" id="slots"></ul>
+        <ul class="problems" id="problems" role="alert"></ul>
+
+        <div class="upload" id="upload">
+          <span><strong>Link not working, or a draft?</strong> Upload .fig files or a folder instead.</span>
+          <div class="upload-actions">
+            <button type="button" id="pick-files">Choose files</button>
+            <button type="button" id="pick-folder">Choose folder</button>
           </div>
           <input type="file" id="file-input" accept=".fig" multiple hidden>
           <input type="file" id="folder-input" webkitdirectory multiple hidden>
         </div>
-      </div>
 
-      <ul class="problems" id="problems" role="alert"></ul>
-
-      <div class="list-head">
-        <div>
-          <h2>Your work</h2>
-          <p id="count" aria-live="polite">Nothing added yet</p>
+        <div class="panel-foot">
+          <p>Add at least one. More projects make a fairer quiz.</p>
+          <button class="btn-green" id="build" type="button" disabled>Build my quiz <span aria-hidden="true">&rarr;</span></button>
         </div>
-        <button class="link-btn" type="button" id="toggle-all" hidden>Select all</button>
-      </div>
-      <ul class="files" id="files"></ul>
-      <div class="empty" id="empty">Files you add will appear here.</div>
-    </section>
+        <p class="toast" id="toast" role="status" hidden></p>
+      </section>
+
+      <aside class="panel card help" aria-labelledby="help-title">
+        <h2 id="help-title">How to copy a project link</h2>
+        <div class="mock" aria-hidden="true">
+          <div class="mock-bar"><span>Instamart-Checkout</span><span class="mock-share">Share</span></div>
+          <div class="mock-panel">
+            <span>Share this file</span>
+            <span class="mock-copy">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+              Copy link
+            </span>
+          </div>
+        </div>
+        <ol class="steps">
+          <li>Open the project file in Figma.</li>
+          <li>Click the blue Share button, top right.</li>
+          <li>In "Share this file", click Copy link. No need to change who has access.</li>
+          <li>Paste it into the box here.</li>
+        </ol>
+        <div class="tip">
+          <h3>Working in a team file?</h3>
+          <p>That's fine. Link it, and we'll ask which part was yours before the quiz starts.</p>
+        </div>
+      </aside>
+    </div>
   </main>
 
   <script>
     const CLIENT_ID = "gYHWlKvc4pow9JTnP3OOqY";
     const REDIRECT_URI = "https://top1000test.vercel.app/"; // must match the Figma app exactly
-    const MAX_LINKS = 6;     // Figma gives free users only a few file reads a month
-    const MAX_UPLOADS = 20;
+    const MAX_PROJECTS = 5;
     const MAX_UPLOAD_MB = 200;
 
     const $ = (id) => document.getElementById(id);
-    const items = []; // { id, source: "link" | "upload", name, ... }
+    const channel = "BroadcastChannel" in window ? new BroadcastChannel("figma-auth") : null;
+    const projects = []; // { id, source: "link" | "upload", name, meta, thumbnail?, key?, file? }
+    let popup = null;
+    let user = null;
 
-    /* ---------- Sign in ---------- */
+    /* ---------- Screens ---------- */
 
-    function loginError(message) {
-      const li = document.createElement("li");
-      li.textContent = message;
-      $("login-error").replaceChildren(li);
+    const screens = ["landing", "connecting", "connected", "projects"];
+    function show(name) {
+      for (const s of screens) $("screen-" + s).hidden = s !== name;
+      window.scrollTo(0, 0);
     }
 
-    function showUser(user) {
-      $("user-name").textContent = user.handle;
-      if (user.img_url) {
+    function setCheck(id, state) {
+      $(id).className = state; // "", "now" or "ok"
+    }
+
+    function initials(name) {
+      return (name || "?").split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+    }
+
+    function fillAvatar(el, u) {
+      if (u.img_url) {
         const img = document.createElement("img");
-        img.src = user.img_url;
+        img.src = u.img_url;
         img.alt = "";
-        $("avatar").replaceChildren(img);
+        img.onerror = () => { el.textContent = initials(u.handle); };
+        el.replaceChildren(img);
       } else {
-        $("avatar").textContent = (user.handle || "?").charAt(0).toUpperCase();
+        el.textContent = initials(u.handle);
       }
-      $("user-chip").hidden = false;
-      $("signin").hidden = true;
-      $("workspace").hidden = false;
-      document.title = "Top 1000 | Add your design work";
     }
 
-    $("login").addEventListener("click", () => {
+    /* ---------- Figma sign-in ---------- */
+
+    function authUrl() {
       const state = crypto.randomUUID();
-      sessionStorage.setItem("figma_state", state);
-      const params = new URLSearchParams({
+      localStorage.setItem("figma_state", state); // shared by the sign-in tab and this one
+      return "https://www.figma.com/oauth?" + new URLSearchParams({
         client_id: CLIENT_ID,
         redirect_uri: REDIRECT_URI,
         scope: "current_user:read file_content:read",
         state,
         response_type: "code",
       });
-      window.location.href = "https://www.figma.com/oauth?" + params;
+    }
+
+    function startConnect() {
+      $("landing-error").hidden = true;
+      $("connect-error").hidden = true;
+      const url = authUrl();
+      $("same-tab").href = url;
+      popup = window.open(url, "figma-auth", "width=560,height=760");
+      if (!popup) {
+        window.location.href = url; // popup blocked: sign in in this tab instead
+        return;
+      }
+      setCheck("c1", "ok");
+      setCheck("c2", "now");
+      setCheck("c3", "");
+      show("connecting");
+    }
+
+    document.querySelectorAll(".connect").forEach((b) => b.addEventListener("click", startConnect));
+    $("nav-signin").addEventListener("click", startConnect);
+    $("switch-account").addEventListener("click", startConnect);
+    $("same-tab").addEventListener("click", (e) => {
+      e.preventDefault();
+      if (popup && !popup.closed) popup.close();
+      window.location.href = authUrl();
+    });
+    $("cancel").addEventListener("click", () => {
+      if (popup && !popup.closed) popup.close();
+      localStorage.removeItem("figma_state");
+      show("landing");
     });
 
-    async function handleCallback() {
-      const query = new URLSearchParams(window.location.search);
-      const code = query.get("code");
-      const error = query.get("error");
-      if (!code && !error) return;
+    async function finishSignIn({ code, state, error }) {
+      const expected = localStorage.getItem("figma_state");
+      localStorage.removeItem("figma_state");
+      setCheck("c1", "ok");
+      setCheck("c2", "ok");
+      setCheck("c3", "now");
+      show("connecting");
 
-      const expected = sessionStorage.getItem("figma_state");
-      sessionStorage.removeItem("figma_state");
-      history.replaceState(null, "", window.location.pathname); // drop the code from the URL
+      const fail = (message) => {
+        setCheck("c3", "");
+        $("connect-error").textContent = message;
+        $("connect-error").hidden = false;
+      };
+      if (error) return fail("Figma access wasn't allowed. Use \"Open Figma sign-in\" to try again.");
+      if (!expected || state !== expected) return fail("Sign in could not be verified. Please try again.");
 
-      if (error) return loginError("Figma sign in was cancelled.");
-      if (!expected || query.get("state") !== expected) {
-        return loginError("Sign in could not be verified. Please try again.");
-      }
-
-      $("login").disabled = true;
-      $("login-label").textContent = "Signing you in...";
       try {
         const response = await fetch("/api/token", {
           method: "POST",
@@ -324,38 +481,66 @@
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error);
-        showUser(data.user);
+        onSignedIn(data.user);
       } catch (e) {
-        loginError(e.message || "Sign in failed. Please try again.");
-        $("login").disabled = false;
-        $("login-label").textContent = "Continue with Figma";
+        fail(e.message || "Sign in failed. Please try again.");
       }
     }
 
-    /* ---------- Tabs ---------- */
-
-    const tabs = [$("tab-links"), $("tab-upload")];
-    function selectTab(tab) {
-      for (const t of tabs) {
-        const selected = t === tab;
-        t.setAttribute("aria-selected", selected);
-        t.tabIndex = selected ? 0 : -1;
-        $(t.getAttribute("aria-controls")).hidden = !selected;
-      }
+    function onSignedIn(u) {
+      user = u;
+      fillAvatar($("chip-avatar"), u);
+      fillAvatar($("acct-avatar"), u);
+      $("chip-name").textContent = u.handle;
+      $("acct-name").textContent = u.handle;
+      $("acct-mail").textContent = (u.email ? u.email + " · " : "") + "Figma";
+      $("nav-signin").hidden = true;
+      $("user-chip").hidden = false;
+      show("connected");
+      $("to-projects").focus();
     }
-    tabs.forEach((tab, i) => {
-      tab.addEventListener("click", () => selectTab(tab));
-      tab.addEventListener("keydown", (e) => {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-        selectTab(next);
-        next.focus();
-      });
+
+    // The main tab hears the sign-in tab's result here.
+    if (channel) {
+      channel.onmessage = (event) => {
+        if (event.data.type !== "result" || $("screen-connecting").hidden) return;
+        channel.postMessage({ type: "ack" });
+        if (popup && !popup.closed) popup.close();
+        finishSignIn(event.data);
+      };
+    }
+
+    // This tab is where Figma sent the user back to.
+    async function handleRedirect() {
+      const query = new URLSearchParams(window.location.search);
+      const result = { type: "result", code: query.get("code"), state: query.get("state"), error: query.get("error") };
+      if (!result.code && !result.error) return;
+      history.replaceState(null, "", window.location.pathname); // drop the code from the URL
+
+      // If the original tab is waiting, hand it the result and close this one.
+      if (channel) {
+        const acked = new Promise((resolve) => {
+          channel.addEventListener("message", (e) => e.data.type === "ack" && resolve(true));
+          setTimeout(() => resolve(false), 800);
+        });
+        channel.postMessage(result);
+        if (await acked) {
+          document.body.innerHTML = '<p style="padding:48px;text-align:center;font:16px Inter,sans-serif">Signed in. You can close this tab.</p>';
+          window.close();
+          return;
+        }
+      }
+      finishSignIn(result); // nobody else is waiting: finish here
+    }
+
+    /* ---------- Projects ---------- */
+
+    $("to-projects").addEventListener("click", () => {
+      show("projects");
+      renderSlots();
+      $("link-input") && $("link-input").focus();
     });
 
-    /* ---------- List ---------- */
-
-    function clearProblems() { $("problems").replaceChildren(); }
     function addProblem(message) {
       const li = document.createElement("li");
       li.textContent = message;
@@ -366,138 +551,150 @@
       return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
     }
 
-    function updateCount() {
-      const total = items.length;
-      const selected = $("files").querySelectorAll("input:checked").length;
-      $("count").textContent = total ? selected + " of " + total + " selected" : "Nothing added yet";
-      $("empty").hidden = total > 0;
-      $("toggle-all").hidden = total < 2;
-      $("toggle-all").textContent = selected === total ? "Clear all" : "Select all";
+    function shortLink(key, name) {
+      return "figma.com/design/" + key.slice(0, 4) + ".../" + name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24);
     }
 
-    $("toggle-all").addEventListener("click", () => {
-      const boxes = [...$("files").querySelectorAll("input")];
-      const check = boxes.some((box) => !box.checked);
-      boxes.forEach((box) => { box.checked = check; });
-      updateCount();
-    });
+    const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 
-    function addItem(item) {
-      items.push(item);
-      const row = document.createElement("li");
-      row.className = "file";
-
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = true;
-      checkbox.id = "item-" + item.id;
-      checkbox.addEventListener("change", updateCount);
-
-      let thumb;
-      if (item.thumbnail) {
-        thumb = document.createElement("img");
-        thumb.src = item.thumbnail;
-        thumb.alt = "";
+    function projectRow(p) {
+      const li = document.createElement("li");
+      li.className = "project";
+      const icon = document.createElement("span");
+      icon.className = "project-icon";
+      if (p.thumbnail) {
+        const img = document.createElement("img");
+        img.src = p.thumbnail;
+        img.alt = "";
+        icon.append(img);
       } else {
-        thumb = document.createElement("div");
-        thumb.textContent = item.source === "upload" ? ".FIG" : "FIGMA";
+        icon.innerHTML = p.source === "upload" ? "<b>.FIG</b>" : '<svg width="14" height="20" viewBox="0 0 38 57"><use href="#figma-mark"/></svg>';
       }
-      thumb.className = "thumb";
-
       const text = document.createElement("div");
-      const name = document.createElement("label");
-      name.className = "file-name";
-      name.htmlFor = checkbox.id;
-      name.textContent = item.name;
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      const badge = document.createElement("span");
-      badge.className = "badge";
-      badge.textContent = item.source === "upload" ? "Uploaded" : "Figma link";
-      const detail = document.createElement("span");
-      detail.textContent = item.detail;
-      meta.append(badge, detail);
+      text.style.minWidth = "0";
+      const name = document.createElement("p");
+      name.className = "project-name";
+      name.textContent = p.name;
+      name.title = p.name;
+      const meta = document.createElement("p");
+      meta.className = "project-meta";
+      meta.textContent = p.meta;
       text.append(name, meta);
-
+      const pill = document.createElement("span");
+      pill.className = "pill check";
+      pill.textContent = p.source === "upload" ? "Uploaded" : "Readable";
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.className = "icon-btn";
-      remove.setAttribute("aria-label", "Remove " + item.name);
-      remove.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      remove.className = "x";
+      remove.setAttribute("aria-label", "Remove " + p.name);
+      remove.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       remove.addEventListener("click", () => {
-        items.splice(items.indexOf(item), 1);
-        row.remove();
-        updateCount();
+        projects.splice(projects.indexOf(p), 1);
+        renderSlots();
+        $("link-input") && $("link-input").focus();
       });
-
-      row.append(checkbox, thumb, text, remove);
-      $("files").append(row);
-      updateCount();
+      li.append(icon, text, pill, remove);
+      return li;
     }
 
-    /* ---------- Figma links ---------- */
-
-    $("panel-links").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      clearProblems();
-      const links = [...new Set($("file-urls").value.split(/\s+/).filter(Boolean))];
-      const failed = [];
-      const button = $("file-button");
-      button.disabled = true;
-      $("file-urls").readOnly = true;
-
-      // One at a time, to go easy on Figma's request limit.
-      for (const [index, link] of links.entries()) {
-        button.textContent = "Adding " + (index + 1) + " of " + links.length;
-        try {
-          if (items.filter((i) => i.source === "link").length >= MAX_LINKS) {
-            throw new Error("You can add up to " + MAX_LINKS + " Figma links. Upload .fig files for more.");
+    function renderSlots(keepValue = "") {
+      const slots = $("slots");
+      slots.replaceChildren(...projects.map(projectRow));
+      if (projects.length < MAX_PROJECTS) {
+        const li = document.createElement("li");
+        li.className = "entry";
+        li.id = "entry";
+        li.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#677380" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
+          + '<label class="sr-only" for="link-input">Figma file link</label>'
+          + '<input id="link-input" type="url" autocomplete="off" placeholder="Paste a Figma link, like figma.com/design/...">'
+          + '<button class="btn-paste" id="paste" type="button">Paste</button>';
+        slots.append(li);
+        for (let n = projects.length + 2; n <= MAX_PROJECTS; n++) {
+          const empty = document.createElement("li");
+          empty.className = "empty-slot";
+          empty.innerHTML = "<span>" + n + "</span><span>Optional</span>";
+          slots.append(empty);
+        }
+        const input = $("link-input");
+        input.value = keepValue;
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addLinks(input.value); } });
+        input.addEventListener("paste", (e) => {
+          e.preventDefault();
+          addLinks(e.clipboardData.getData("text"));
+        });
+        $("paste").addEventListener("click", async () => {
+          try {
+            addLinks(await navigator.clipboard.readText());
+          } catch {
+            input.focus();
+            addProblem("Your browser blocked reading the clipboard. Click the box and press Ctrl+V (or Cmd+V).");
           }
+        });
+      }
+      $("count").textContent = projects.length + " of " + MAX_PROJECTS + " added";
+      $("build").disabled = projects.length === 0;
+      $("upload").hidden = projects.length >= MAX_PROJECTS;
+    }
+
+    let adding = false;
+    async function addLinks(text) {
+      if (adding) return;
+      $("problems").replaceChildren();
+      $("toast").hidden = true;
+      const links = [...new Set(String(text).split(/\s+/).filter(Boolean))];
+      if (!links.length) return;
+      adding = true;
+      const failed = [];
+      for (const link of links) {
+        if (projects.length >= MAX_PROJECTS) {
+          addProblem("You've added " + MAX_PROJECTS + " projects. Remove one to add another.");
+          break;
+        }
+        const input = $("link-input");
+        input.value = link;
+        input.disabled = true;
+        $("entry").classList.add("busy");
+        $("paste").textContent = "Checking...";
+        try {
+          if (!/figma\.com\/(file|design|proto)\//.test(link)) throw new Error("That isn't a Figma design file link. It should contain figma.com/design/.");
           const response = await fetch("/api/file?url=" + encodeURIComponent(link));
           const data = await response.json();
+          if (response.status === 401) throw new Error("Your Figma session ended. Use \"Sign in\" at the top to reconnect.");
           if (!response.ok) throw new Error(data.error);
-          if (items.some((i) => i.key === data.key)) throw new Error("Already in your list.");
-          const pages = data.pages.length;
-          addItem({
-            id: "l-" + data.key, source: "link", key: data.key, name: data.name, thumbnail: data.thumbnail,
-            detail: pages + (pages === 1 ? " page" : " pages"),
-          });
+          if (projects.some((p) => p.key === data.key)) throw new Error("\"" + data.name + "\" is already in your list.");
+          const parts = [shortLink(data.key, data.name)];
+          if (data.frames) parts.push(plural(data.frames.length, "frame"));
+          if (data.components) parts.push(plural(data.components, "component"));
+          projects.push({ id: "l-" + data.key, source: "link", key: data.key, name: data.name, thumbnail: data.thumbnail, meta: parts.join("  ·  ") });
         } catch (e) {
           failed.push(link);
-          addProblem(link + ": " + (e.message || "Could not open that file."));
+          addProblem(link.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48) + ": " + (e.message || "We couldn't open that file. Check the link and try again."));
         }
+        renderSlots();
       }
-
-      $("file-urls").value = failed.join("\n"); // keep only the links that need fixing
-      $("file-urls").readOnly = false;
-      button.disabled = false;
-      button.textContent = "Add links";
-    });
+      adding = false;
+      renderSlots(failed[0] || "");
+      $("link-input") && $("link-input").focus();
+    }
 
     /* ---------- .fig uploads ---------- */
 
     function addUploads(files) {
-      clearProblems();
+      $("problems").replaceChildren();
       let skipped = 0;
       for (const file of files) {
         if (!file || !file.name.toLowerCase().endsWith(".fig")) { skipped++; continue; }
-        const id = "u-" + [file.name, file.size, file.lastModified].join("-").replace(/[^\w-]/g, "");
-        if (items.some((i) => i.id === id)) { addProblem(file.name + ": already in your list."); continue; }
-        if (file.size > MAX_UPLOAD_MB * 1048576) { addProblem(file.name + ": larger than " + MAX_UPLOAD_MB + " MB."); continue; }
-        if (items.filter((i) => i.source === "upload").length >= MAX_UPLOADS) {
-          addProblem("You can upload up to " + MAX_UPLOADS + " files.");
-          break;
-        }
+        const id = "u-" + [file.name, file.size, file.lastModified].join("-");
+        if (projects.some((p) => p.id === id)) { addProblem(file.name + " is already in your list."); continue; }
+        if (file.size > MAX_UPLOAD_MB * 1048576) { addProblem(file.name + " is larger than " + MAX_UPLOAD_MB + " MB."); continue; }
+        if (projects.length >= MAX_PROJECTS) { addProblem("Only " + MAX_PROJECTS + " projects fit. The rest weren't added."); break; }
         const folder = (file.webkitRelativePath || file.relativePath || "").split("/").slice(0, -1).join(" / ");
-        addItem({
-          id, source: "upload", file, name: file.name.replace(/\.fig$/i, ""),
-          detail: formatSize(file.size) + (folder ? " · " + folder : ""),
-        });
+        projects.push({ id, source: "upload", file, name: file.name.replace(/\.fig$/i, ""), meta: [".fig file", formatSize(file.size), folder].filter(Boolean).join("  ·  ") });
       }
-      if (skipped) addProblem(skipped + (skipped === 1 ? " file was" : " files were") + " skipped because only .fig files can be added.");
+      if (skipped) addProblem(plural(skipped, "file") + " skipped. Only .fig files can be added.");
+      renderSlots();
     }
 
-    // Read every file inside dropped folders, including subfolders.
     async function readEntry(entry, path) {
       if (entry.isFile) {
         const file = await new Promise((resolve) => entry.file(resolve, () => resolve(null)));
@@ -511,24 +708,21 @@
         if (!batch.length) break;
         children.push(...batch);
       }
-      const nested = await Promise.all(children.map((child) => readEntry(child, path + entry.name + "/")));
-      return nested.flat();
+      return (await Promise.all(children.map((child) => readEntry(child, path + entry.name + "/")))).flat();
     }
 
-    const dropzone = $("dropzone");
-    ["dragenter", "dragover"].forEach((type) => dropzone.addEventListener(type, (e) => {
+    const dropTarget = $("drop-target");
+    ["dragenter", "dragover"].forEach((type) => dropTarget.addEventListener(type, (e) => {
       e.preventDefault();
-      dropzone.classList.add("over");
+      $("upload").classList.add("over");
     }));
-    ["dragleave", "drop"].forEach((type) => dropzone.addEventListener(type, () => dropzone.classList.remove("over")));
-    dropzone.addEventListener("drop", async (e) => {
+    dropTarget.addEventListener("dragleave", (e) => { if (!dropTarget.contains(e.relatedTarget)) $("upload").classList.remove("over"); });
+    dropTarget.addEventListener("drop", async (e) => {
       e.preventDefault();
+      $("upload").classList.remove("over");
       const entries = [...e.dataTransfer.items].map((item) => item.webkitGetAsEntry && item.webkitGetAsEntry()).filter(Boolean);
-      if (!entries.length) return addUploads([...e.dataTransfer.files]);
-      const files = (await Promise.all(entries.map((entry) => readEntry(entry, "")))).flat();
-      addUploads(files);
+      addUploads(entries.length ? (await Promise.all(entries.map((entry) => readEntry(entry, "")))).flat() : [...e.dataTransfer.files]);
     });
-    // Stop a missed drop from opening the file in the browser.
     window.addEventListener("dragover", (e) => e.preventDefault());
     window.addEventListener("drop", (e) => e.preventDefault());
 
@@ -541,8 +735,15 @@
       });
     }
 
-    updateCount();
-    handleCallback();
+    $("build").addEventListener("click", () => {
+      $("toast").textContent = "Quiz building isn't connected yet. Your " + plural(projects.length, "project") + " are ready for it.";
+      $("toast").hidden = false;
+    });
+
+    handleRedirect();
   </script>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs><g id="figma-mark" fill="#0a1520"><path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0zM0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0zM19 0v19h9.5a9.5 9.5 0 1 0 0-19H19zM0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5zM0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></g></defs>
+  </svg>
 </body>
 </html>

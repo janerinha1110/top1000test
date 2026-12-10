@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
       .filter((node) => ["FRAME", "COMPONENT", "COMPONENT_SET", "SECTION"].includes(node.type))
       .map((node) => ({ name: node.name }));
 
-    return res.status(200).json({ key, thumbnail: file.thumbnailUrl, name: file.name, pages: pages.map((page) => page.name), frames });
+    return res.status(200).json({ key, thumbnail: file.thumbnailUrl, name: file.name, components: Object.keys(file.components || {}).length, pages: pages.map((page) => page.name), frames });
   } catch (e) {
     console.error(e);
     return res.status(500).json({ error: "Something went wrong. Please try again." });
