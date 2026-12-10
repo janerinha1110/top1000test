@@ -226,7 +226,7 @@
         <p>The list goes up on billboards across Mumbai and Delhi, and in front of 1270+ recruiters. Apply with your Figma files. It takes under 20 minutes.</p>
         <button class="btn-green connect" type="button">
           <svg width="12" height="18" viewBox="0 0 38 57" aria-hidden="true"><path fill="currentColor" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0zM0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0zM19 0v19h9.5a9.5 9.5 0 1 0 0-19H19zM0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5zM0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
-          Connect Figma to apply
+          Apply now
           <span aria-hidden="true">&rarr;</span>
         </button>
       </div>
@@ -256,15 +256,16 @@
         <span class="link-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <img src="/assets/figma-badge.svg" alt="Figma">
       </div>
-      <h1 class="display">Connecting to Figma...</h1>
-      <p class="sub" id="connect-sub">Checking your Figma account. We only ask to read files you choose to share.</p>
-      <ul class="checklist">
+      <h1 class="display" id="connect-title">Connect your Figma</h1>
+      <p class="sub" id="connect-sub"></p>
+      <button class="btn-green" id="connect-btn" type="button" style="width:100%;margin-top:28px">Connect to Figma <span aria-hidden="true">&rarr;</span></button>
+      <ul class="checklist" id="checklist">
         <li id="c1"><span class="ring"></span>Opened Figma sign-in</li>
         <li id="c2"><span class="ring"></span>You allowed access</li>
         <li id="c3"><span class="ring"></span>Checking your account</li>
       </ul>
       <p class="alert" id="connect-error" role="alert" hidden style="margin-top:16px"></p>
-      <p class="auth-foot">Stuck here? <button class="link-green" id="retry" type="button">Try connecting again</button></p>
+      <p class="auth-foot" id="retry-foot">Stuck here? <button class="link-green" id="retry" type="button">Try connecting again</button></p>
       <button class="cancel" id="cancel" type="button">Cancel</button>
     </section>
     <p class="note">
@@ -430,8 +431,26 @@
       window.location.href = authUrl();
     }
 
-    document.querySelectorAll(".connect").forEach((b) => b.addEventListener("click", startConnect));
-    $("nav-signin").addEventListener("click", startConnect);
+    // Step 1: the user sees what will happen, and only their click takes them to Figma.
+    function showConnectStep() {
+      $("connect-title").textContent = "Connect your Figma";
+      $("connect-sub").textContent = "We'll take you to Figma to allow read-only access, then bring you straight back here to add your projects.";
+      $("connect-btn").hidden = false;
+      $("connect-btn").disabled = false;
+      $("checklist").hidden = true;
+      $("retry-foot").hidden = true;
+      $("connect-error").hidden = true;
+      show("connecting");
+      $("connect-btn").focus();
+    }
+
+    $("connect-btn").addEventListener("click", () => {
+      $("connect-btn").disabled = true;
+      $("connect-btn").firstChild.textContent = "Opening Figma... ";
+      startConnect();
+    });
+    document.querySelectorAll(".connect").forEach((b) => b.addEventListener("click", showConnectStep));
+    $("nav-signin").addEventListener("click", showConnectStep);
     $("switch-account").addEventListener("click", startConnect);
     $("retry").addEventListener("click", startConnect);
     $("cancel").addEventListener("click", () => show("landing"));
@@ -442,12 +461,18 @@
       setCheck("c1", "ok");
       setCheck("c2", "ok");
       setCheck("c3", "now");
+      $("connect-title").textContent = "Connecting to Figma...";
+      $("connect-sub").textContent = "Checking your Figma account. We only ask to read files you choose to share.";
+      $("connect-btn").hidden = true;
+      $("checklist").hidden = false;
+      $("retry-foot").hidden = true;
       show("connecting");
 
       const fail = (message) => {
         setCheck("c3", "");
         $("connect-error").textContent = message;
         $("connect-error").hidden = false;
+        $("retry-foot").hidden = false;
       };
       if (error) return fail("Figma access wasn't allowed. Try again to connect.");
       if (!expected || state !== expected) return fail("Sign in could not be verified. Please try again.");
