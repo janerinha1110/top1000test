@@ -3,104 +3,290 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign up | Top 1000</title>
+  <title>Top 1000 | Add your design work</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #f5f5f3;
+      --surface: #ffffff;
+      --text: #121212;
+      --muted: #6b6b68;
+      --faint: #9a9a96;
+      --line: #e6e6e2;
+      --line-strong: #d4d4cf;
+      --accent: #4f46e5;
+      --accent-soft: #eef0ff;
+      --danger: #c2362b;
+      --danger-soft: #fdf1ef;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(18, 18, 18, .04), 0 8px 24px rgba(18, 18, 18, .06);
+    }
     * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; }
     body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px;
-      background: #0e0e11; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-feature-settings: "cv11", "ss01";
     }
-    main {
-      width: 100%; max-width: 380px; padding: 36px 28px; text-align: center;
-      background: #18181d; border: 1px solid #2a2a32; border-radius: 16px;
-    }
-    h1 { margin: 0 0 8px; font-size: 26px; }
-    p { margin: 0 0 24px; color: #a5a5b0; line-height: 1.5; }
-    button {
-      width: 100%; padding: 14px; border: 0; border-radius: 10px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      background: #fff; color: #111; font-family: inherit; font-size: 16px; font-weight: 600;
-    }
-    button:disabled { opacity: .6; cursor: wait; }
-    img { width: 72px; height: 72px; border-radius: 50%; margin-bottom: 16px; }
-    #error { margin: 16px 0 0; color: #ff7a7a; font-size: 14px; }
-    main.wide { max-width: 720px; }
-    label[for="file-urls"] { display: block; margin-bottom: 8px; text-align: left; font-weight: 600; }
-    textarea {
-      width: 100%; min-height: 120px; resize: vertical; padding: 13px; border-radius: 10px;
-      font-family: inherit; font-size: 14px; line-height: 1.6;
-      border: 1px dashed #4a4a58; background: #0e0e11; color: #fff;
-    }
-    textarea:focus { outline: none; border-color: #a259ff; border-style: solid; }
-    .hint { margin: 6px 0 12px; font-size: 13px; text-align: left; }
-    #problems { margin: 12px 0 0; padding: 0; list-style: none; color: #ff7a7a; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
-    #count { margin: 24px 0 12px; font-size: 14px; text-align: left; }
-    #files { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; text-align: left; }
-    .card {
-      display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow-wrap: anywhere;
-      border: 1px solid #2a2a32; border-radius: 12px;
-    }
-    .card:has(input:checked) { border-color: #a259ff; }
-    .card .thumb { width: 100%; aspect-ratio: 16 / 10; margin: 0; border-radius: 8px; object-fit: cover; background: #2a2a32; }
-    .card label { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; font-size: 14px; cursor: pointer; }
-    .card input { margin: 3px 0 0; accent-color: #a259ff; }
-    .card small { color: #a5a5b0; }
-    .card button { width: auto; align-self: flex-start; margin-top: auto; padding: 6px 12px; font-size: 13px; background: #2a2a32; color: #fff; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Top bar */
+    .bar {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 1040px; margin: 0 auto; padding: 20px 24px;
+    }
+    .wordmark { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; }
+    .wordmark span {
+      display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+      background: var(--text); color: #fff; font-size: 12px; letter-spacing: 0;
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px;
+    }
+    .avatar {
+      display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+      background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid transparent;
+      font-weight: 600; transition: background .15s, border-color .15s, opacity .15s;
+    }
+    .btn-primary { background: var(--text); color: #fff; }
+    .btn-primary:hover { background: #2a2a2a; }
+    .btn-secondary { background: var(--surface); border-color: var(--line-strong); }
+    .btn-secondary:hover { border-color: var(--faint); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .link-btn { padding: 0; border: 0; background: none; color: var(--accent); font-weight: 600; }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Sign in */
+    .signin { display: grid; place-items: center; min-height: calc(100vh - 140px); padding: 24px; }
+    .signin-card {
+      width: 100%; max-width: 420px; padding: 40px 36px; text-align: center;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+    }
+    .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+    h1 { margin: 0; text-wrap: balance; font-size: 32px; line-height: 1.15; letter-spacing: -.025em; }
+    .lead { margin: 12px 0 28px; text-wrap: pretty; color: var(--muted); }
+    .signin .btn { width: 100%; height: 48px; }
+    .fine { margin: 16px 0 0; color: var(--faint); font-size: 13px; }
+
+    /* Workspace */
+    .workspace { max-width: 760px; margin: 0 auto; padding: 24px 24px 80px; }
+    .workspace h1 { font-size: 30px; }
+    .panel {
+      margin-top: 28px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .tabs { display: flex; gap: 4px; padding: 6px; margin: 16px 16px 0; background: var(--bg); border-radius: 11px; }
+    .tab {
+      flex: 1; height: 36px; border: 0; border-radius: 8px; background: none;
+      color: var(--muted); font-size: 14px; font-weight: 600;
+    }
+    .tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(18,18,18,.08); }
+    .tab-body { padding: 16px; }
+    textarea {
+      display: block; width: 100%; min-height: 128px; padding: 14px; resize: vertical;
+      border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface);
+      font-size: 14px; line-height: 1.7;
+    }
+    textarea::placeholder { color: var(--faint); }
+    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; }
+    .hint { margin: 0; color: var(--muted); font-size: 13px; }
+    .hint b { color: var(--text); font-weight: 600; }
+
+    .dropzone {
+      display: grid; place-items: center; gap: 6px; padding: 36px 20px; text-align: center;
+      border: 1.5px dashed var(--line-strong); border-radius: 12px; background: #fafaf8;
+      transition: border-color .15s, background .15s;
+    }
+    .dropzone.over { border-color: var(--accent); background: var(--accent-soft); }
+    .drop-icon {
+      display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 6px;
+      border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
+    }
+    .drop-title { margin: 0; font-weight: 600; }
+    .drop-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+    .drop-actions .btn { height: 38px; font-size: 14px; }
+
+    .problems { margin: 0; padding: 0 16px; list-style: none; }
+    .problems li {
+      display: flex; gap: 8px; margin-bottom: 8px; padding: 10px 12px; border-radius: 10px;
+      background: var(--danger-soft); color: var(--danger); font-size: 13px; overflow-wrap: anywhere;
+    }
+
+    .list-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 20px; border-top: 1px solid var(--line);
+    }
+    .list-head h2 { margin: 0; font-size: 15px; }
+    .list-head p { margin: 0; color: var(--muted); font-size: 13px; }
+    .files { margin: 0; padding: 0; list-style: none; }
+    .file {
+      display: grid; grid-template-columns: auto 72px 1fr auto; align-items: center; gap: 14px;
+      padding: 12px 20px; border-top: 1px solid var(--line); transition: background .15s;
+    }
+    .file:hover { background: #fafaf8; }
+    .file input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+    .thumb {
+      width: 72px; height: 48px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--bg); object-fit: cover; display: grid; place-items: center;
+      color: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    }
+    .file-name { margin: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; cursor: pointer; }
+    .meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+    .badge {
+      padding: 1px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line);
+      color: var(--text); font-size: 12px; font-weight: 500;
+    }
+    .icon-btn {
+      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
+      border: 0; background: none; color: var(--faint);
+    }
+    .icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
+    .empty { padding: 36px 20px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 560px) {
+      .bar { padding: 16px; }
+      .user-chip .name { display: none; }
+      .user-chip { padding: 4px; }
+      .workspace { padding: 12px 16px 60px; }
+      h1, .workspace h1 { font-size: 26px; }
+      .signin-card { padding: 32px 22px; }
+      .row { flex-direction: column; align-items: stretch; }
+      .file { grid-template-columns: auto 56px 1fr auto; gap: 10px; padding: 12px 14px; }
+      .thumb { width: 56px; height: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
-  <main>
-    <img id="avatar" alt="" hidden>
-    <h1 id="title">Join Top 1000</h1>
-    <p id="subtitle">Sign up with your Figma account to continue.</p>
-    <button id="login" type="button">
-      <svg width="14" height="20" viewBox="0 0 38 57" aria-hidden="true">
-        <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/>
-        <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.500 38H19v9.5a9.5 9.5 0 1 1-19 0z"/>
-        <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/>
-        <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.500A9.500 9.500 0 0 0 0 9.500z"/>
-        <path fill="#a259ff" d="M0 28.5A9.500 9.500 0 0 0 9.500 38H19V19H9.500A9.500 9.500 0 0 0 0 28.500z"/>
-      </svg>
-      Log in with Figma
-    </button>
-    <form id="file-form" hidden>
-      <label for="file-urls">Add your design files</label>
-      <textarea id="file-urls" required placeholder="https://www.figma.com/design/...&#10;https://www.figma.com/design/..."></textarea>
-      <p class="hint">Paste up to 5 file links, one per line. In Figma: Share, then Copy link.</p>
-      <button id="file-button" type="submit">Add files</button>
-    </form>
-    <p id="error" role="alert" hidden></p>
-    <ul id="problems" role="alert"></ul>
-    <p id="count" hidden></p>
-    <div id="files"></div>
+  <header class="bar">
+    <div class="wordmark"><span>1K</span>Top 1000</div>
+    <div class="user-chip" id="user-chip" hidden>
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <span class="name" id="user-name"></span>
+    </div>
+  </header>
+
+  <!-- Step 1: sign in -->
+  <main class="signin" id="signin">
+    <div class="signin-card">
+      <p class="eyebrow">Top 1000 · Design</p>
+      <h1>Show us your best work</h1>
+      <p class="lead">Connect Figma, then choose the files you want to be assessed on.</p>
+      <button class="btn btn-primary" id="login" type="button">
+        <svg width="12" height="18" viewBox="0 0 38 57" aria-hidden="true">
+          <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/>
+          <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/>
+          <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/>
+          <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/>
+          <path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/>
+        </svg>
+        <span id="login-label">Continue with Figma</span>
+      </button>
+      <p class="fine">We only read the files you choose. Nothing is changed in your Figma.</p>
+      <ul class="problems" id="login-error" role="alert" style="padding:0;margin-top:16px"></ul>
+    </div>
+  </main>
+
+  <!-- Step 2: add work -->
+  <main class="workspace" id="workspace" hidden>
+    <h1>Add your design work</h1>
+    <p class="lead" style="margin-bottom:0">Paste Figma links, or upload <b>.fig</b> files and whole folders. Tick the ones you want assessed.</p>
+
+    <section class="panel" aria-label="Add files">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-links" aria-selected="true" aria-controls="panel-links" type="button">Figma links</button>
+        <button class="tab" role="tab" id="tab-upload" aria-selected="false" aria-controls="panel-upload" type="button" tabindex="-1">Upload .fig files</button>
+      </div>
+
+      <form class="tab-body" id="panel-links" role="tabpanel" aria-labelledby="tab-links">
+        <label class="sr-only" for="file-urls">Figma file links, one per line</label>
+        <textarea id="file-urls" required placeholder="https://www.figma.com/design/...&#10;https://www.figma.com/design/..."></textarea>
+        <div class="row">
+          <p class="hint">One link per line. In Figma: <b>Share</b>, then <b>Copy link</b>.</p>
+          <button class="btn btn-primary" id="file-button" type="submit">Add links</button>
+        </div>
+      </form>
+
+      <div class="tab-body" id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" hidden>
+        <div class="dropzone" id="dropzone">
+          <div class="drop-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          </div>
+          <p class="drop-title">Drop .fig files or a folder here</p>
+          <p class="hint">In Figma: <b>File</b>, then <b>Save local copy</b>.</p>
+          <div class="drop-actions">
+            <button class="btn btn-secondary" type="button" id="pick-files">Choose files</button>
+            <button class="btn btn-secondary" type="button" id="pick-folder">Choose folder</button>
+          </div>
+          <input type="file" id="file-input" accept=".fig" multiple hidden>
+          <input type="file" id="folder-input" webkitdirectory multiple hidden>
+        </div>
+      </div>
+
+      <ul class="problems" id="problems" role="alert"></ul>
+
+      <div class="list-head">
+        <div>
+          <h2>Your work</h2>
+          <p id="count" aria-live="polite">Nothing added yet</p>
+        </div>
+        <button class="link-btn" type="button" id="toggle-all" hidden>Select all</button>
+      </div>
+      <ul class="files" id="files"></ul>
+      <div class="empty" id="empty">Files you add will appear here.</div>
+    </section>
   </main>
 
   <script>
     const CLIENT_ID = "gYHWlKvc4pow9JTnP3OOqY";
     const REDIRECT_URI = "https://top1000test.vercel.app/"; // must match the Figma app exactly
+    const MAX_LINKS = 6;     // Figma gives free users only a few file reads a month
+    const MAX_UPLOADS = 20;
+    const MAX_UPLOAD_MB = 200;
 
     const $ = (id) => document.getElementById(id);
-    const button = $("login");
+    const items = []; // { id, source: "link" | "upload", name, ... }
 
-    function showError(message) {
-      $("error").textContent = message;
-      $("error").hidden = false;
+    /* ---------- Sign in ---------- */
+
+    function loginError(message) {
+      const li = document.createElement("li");
+      li.textContent = message;
+      $("login-error").replaceChildren(li);
     }
 
     function showUser(user) {
-      $("title").textContent = "Welcome, " + user.handle;
-      $("subtitle").textContent = user.email;
+      $("user-name").textContent = user.handle;
       if (user.img_url) {
-        $("avatar").src = user.img_url;
-        $("avatar").hidden = false;
+        const img = document.createElement("img");
+        img.src = user.img_url;
+        img.alt = "";
+        $("avatar").replaceChildren(img);
+      } else {
+        $("avatar").textContent = (user.handle || "?").charAt(0).toUpperCase();
       }
-      button.hidden = true;
-      $("file-form").hidden = false;
-      document.querySelector("main").classList.add("wide");
+      $("user-chip").hidden = false;
+      $("signin").hidden = true;
+      $("workspace").hidden = false;
+      document.title = "Top 1000 | Add your design work";
     }
 
-    button.addEventListener("click", () => {
+    $("login").addEventListener("click", () => {
       const state = crypto.randomUUID();
       sessionStorage.setItem("figma_state", state);
       const params = new URLSearchParams({
@@ -123,12 +309,13 @@
       sessionStorage.removeItem("figma_state");
       history.replaceState(null, "", window.location.pathname); // drop the code from the URL
 
-      if (error) return showError("Figma sign in was cancelled.");
+      if (error) return loginError("Figma sign in was cancelled.");
       if (!expected || query.get("state") !== expected) {
-        return showError("Sign in could not be verified. Please try again.");
+        return loginError("Sign in could not be verified. Please try again.");
       }
 
-      button.disabled = true;
+      $("login").disabled = true;
+      $("login-label").textContent = "Signing you in...";
       try {
         const response = await fetch("/api/token", {
           method: "POST",
@@ -139,97 +326,222 @@
         if (!response.ok) throw new Error(data.error);
         showUser(data.user);
       } catch (e) {
-        showError(e.message || "Sign in failed. Please try again.");
-        button.disabled = false;
+        loginError(e.message || "Sign in failed. Please try again.");
+        $("login").disabled = false;
+        $("login-label").textContent = "Continue with Figma";
       }
+    }
+
+    /* ---------- Tabs ---------- */
+
+    const tabs = [$("tab-links"), $("tab-upload")];
+    function selectTab(tab) {
+      for (const t of tabs) {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", selected);
+        t.tabIndex = selected ? 0 : -1;
+        $(t.getAttribute("aria-controls")).hidden = !selected;
+      }
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        selectTab(next);
+        next.focus();
+      });
+    });
+
+    /* ---------- List ---------- */
+
+    function clearProblems() { $("problems").replaceChildren(); }
+    function addProblem(message) {
+      const li = document.createElement("li");
+      li.textContent = message;
+      $("problems").append(li);
+    }
+
+    function formatSize(bytes) {
+      return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
     }
 
     function updateCount() {
-      const total = $("files").children.length;
+      const total = items.length;
       const selected = $("files").querySelectorAll("input:checked").length;
-      $("count").textContent = selected + " of " + total + " files selected";
-      $("count").hidden = total === 0;
+      $("count").textContent = total ? selected + " of " + total + " selected" : "Nothing added yet";
+      $("empty").hidden = total > 0;
+      $("toggle-all").hidden = total < 2;
+      $("toggle-all").textContent = selected === total ? "Clear all" : "Select all";
     }
 
-    function addCard(file) {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.dataset.key = file.key;
+    $("toggle-all").addEventListener("click", () => {
+      const boxes = [...$("files").querySelectorAll("input")];
+      const check = boxes.some((box) => !box.checked);
+      boxes.forEach((box) => { box.checked = check; });
+      updateCount();
+    });
 
-      const source = file.thumbnail;
-      const image = document.createElement(source ? "img" : "div");
-      image.className = "thumb";
-      if (source) {
-        image.src = source;
-        image.alt = "";
-      }
+    function addItem(item) {
+      items.push(item);
+      const row = document.createElement("li");
+      row.className = "file";
 
-      const label = document.createElement("label");
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.checked = true;
+      checkbox.id = "item-" + item.id;
       checkbox.addEventListener("change", updateCount);
-      label.append(checkbox, file.name);
-      card.append(image, label);
 
-      const pages = document.createElement("small");
-      pages.textContent = "Pages: " + file.pages.join(", ");
+      let thumb;
+      if (item.thumbnail) {
+        thumb = document.createElement("img");
+        thumb.src = item.thumbnail;
+        thumb.alt = "";
+      } else {
+        thumb = document.createElement("div");
+        thumb.textContent = item.source === "upload" ? ".FIG" : "FIGMA";
+      }
+      thumb.className = "thumb";
+
+      const text = document.createElement("div");
+      const name = document.createElement("label");
+      name.className = "file-name";
+      name.htmlFor = checkbox.id;
+      name.textContent = item.name;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = item.source === "upload" ? "Uploaded" : "Figma link";
+      const detail = document.createElement("span");
+      detail.textContent = item.detail;
+      meta.append(badge, detail);
+      text.append(name, meta);
+
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.textContent = "Remove";
+      remove.className = "icon-btn";
+      remove.setAttribute("aria-label", "Remove " + item.name);
+      remove.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       remove.addEventListener("click", () => {
-        card.remove();
+        items.splice(items.indexOf(item), 1);
+        row.remove();
         updateCount();
       });
-      card.append(pages, remove);
 
-      $("files").append(card);
+      row.append(checkbox, thumb, text, remove);
+      $("files").append(row);
       updateCount();
     }
 
-    const MAX_FILES = 5;
+    /* ---------- Figma links ---------- */
 
-    function addProblem(link, message) {
-      const item = document.createElement("li");
-      item.textContent = link + ": " + message;
-      $("problems").append(item);
-    }
-
-    $("file-form").addEventListener("submit", async (event) => {
+    $("panel-links").addEventListener("submit", async (event) => {
       event.preventDefault();
-      $("error").hidden = true;
-      $("problems").replaceChildren();
+      clearProblems();
       const links = [...new Set($("file-urls").value.split(/\s+/).filter(Boolean))];
       const failed = [];
-      $("file-button").disabled = true;
+      const button = $("file-button");
+      button.disabled = true;
       $("file-urls").readOnly = true;
 
       // One at a time, to go easy on Figma's request limit.
       for (const [index, link] of links.entries()) {
-        $("file-button").textContent = "Adding " + (index + 1) + " of " + links.length + "...";
+        button.textContent = "Adding " + (index + 1) + " of " + links.length;
         try {
-          if ($("files").children.length >= MAX_FILES) {
-            throw new Error("You can add up to " + MAX_FILES + " files.");
+          if (items.filter((i) => i.source === "link").length >= MAX_LINKS) {
+            throw new Error("You can add up to " + MAX_LINKS + " Figma links. Upload .fig files for more.");
           }
           const response = await fetch("/api/file?url=" + encodeURIComponent(link));
           const data = await response.json();
           if (!response.ok) throw new Error(data.error);
-          if ([...$("files").children].some((card) => card.dataset.key === data.key)) {
-            throw new Error("Already in your list.");
-          }
-          addCard(data);
+          if (items.some((i) => i.key === data.key)) throw new Error("Already in your list.");
+          const pages = data.pages.length;
+          addItem({
+            id: "l-" + data.key, source: "link", key: data.key, name: data.name, thumbnail: data.thumbnail,
+            detail: pages + (pages === 1 ? " page" : " pages"),
+          });
         } catch (e) {
           failed.push(link);
-          addProblem(link, e.message || "Could not open that file.");
+          addProblem(link + ": " + (e.message || "Could not open that file."));
         }
       }
 
       $("file-urls").value = failed.join("\n"); // keep only the links that need fixing
       $("file-urls").readOnly = false;
-      $("file-button").disabled = false;
-      $("file-button").textContent = "Add files";
+      button.disabled = false;
+      button.textContent = "Add links";
     });
 
+    /* ---------- .fig uploads ---------- */
+
+    function addUploads(files) {
+      clearProblems();
+      let skipped = 0;
+      for (const file of files) {
+        if (!file || !file.name.toLowerCase().endsWith(".fig")) { skipped++; continue; }
+        const id = "u-" + [file.name, file.size, file.lastModified].join("-").replace(/[^\w-]/g, "");
+        if (items.some((i) => i.id === id)) { addProblem(file.name + ": already in your list."); continue; }
+        if (file.size > MAX_UPLOAD_MB * 1048576) { addProblem(file.name + ": larger than " + MAX_UPLOAD_MB + " MB."); continue; }
+        if (items.filter((i) => i.source === "upload").length >= MAX_UPLOADS) {
+          addProblem("You can upload up to " + MAX_UPLOADS + " files.");
+          break;
+        }
+        const folder = (file.webkitRelativePath || file.relativePath || "").split("/").slice(0, -1).join(" / ");
+        addItem({
+          id, source: "upload", file, name: file.name.replace(/\.fig$/i, ""),
+          detail: formatSize(file.size) + (folder ? " · " + folder : ""),
+        });
+      }
+      if (skipped) addProblem(skipped + (skipped === 1 ? " file was" : " files were") + " skipped because only .fig files can be added.");
+    }
+
+    // Read every file inside dropped folders, including subfolders.
+    async function readEntry(entry, path) {
+      if (entry.isFile) {
+        const file = await new Promise((resolve) => entry.file(resolve, () => resolve(null)));
+        if (file) file.relativePath = path + file.name;
+        return [file];
+      }
+      const reader = entry.createReader();
+      const children = [];
+      for (;;) {
+        const batch = await new Promise((resolve) => reader.readEntries(resolve, () => resolve([])));
+        if (!batch.length) break;
+        children.push(...batch);
+      }
+      const nested = await Promise.all(children.map((child) => readEntry(child, path + entry.name + "/")));
+      return nested.flat();
+    }
+
+    const dropzone = $("dropzone");
+    ["dragenter", "dragover"].forEach((type) => dropzone.addEventListener(type, (e) => {
+      e.preventDefault();
+      dropzone.classList.add("over");
+    }));
+    ["dragleave", "drop"].forEach((type) => dropzone.addEventListener(type, () => dropzone.classList.remove("over")));
+    dropzone.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      const entries = [...e.dataTransfer.items].map((item) => item.webkitGetAsEntry && item.webkitGetAsEntry()).filter(Boolean);
+      if (!entries.length) return addUploads([...e.dataTransfer.files]);
+      const files = (await Promise.all(entries.map((entry) => readEntry(entry, "")))).flat();
+      addUploads(files);
+    });
+    // Stop a missed drop from opening the file in the browser.
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    $("pick-files").addEventListener("click", () => $("file-input").click());
+    $("pick-folder").addEventListener("click", () => $("folder-input").click());
+    for (const input of [$("file-input"), $("folder-input")]) {
+      input.addEventListener("change", () => {
+        addUploads([...input.files]);
+        input.value = "";
+      });
+    }
+
+    updateCount();
     handleCallback();
   </script>
 </body>
