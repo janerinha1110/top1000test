@@ -1,4 +1,4 @@
-// Returns the name, pages and up to 4 frame previews of a Figma file the user can open.
+// Returns the name, thumbnail, pages and top-level frame names of a Figma file the user can open.
 const API = "https://api.figma.com/v1";
 
 module.exports = async (req, res) => {
@@ -27,24 +27,12 @@ module.exports = async (req, res) => {
     const file = await fileResponse.json();
     const pages = file.document.children;
 
-    const nodes = pages
+    // Frame names come from the same response. No image call, so each file uses
+    // only one of the user's limited monthly Figma file requests.
+    const frames = pages
       .flatMap((page) => page.children || [])
       .filter((node) => ["FRAME", "COMPONENT", "COMPONENT_SET", "SECTION"].includes(node.type))
-      .slice(0, 4);
-
-    let frames = [];
-    if (nodes.length) {
-      const ids = encodeURIComponent(nodes.map((node) => node.id).join(","));
-      const imageResponse = await fetch(`${API}/images/${key}?ids=${ids}&format=png&scale=0.5`, { headers });
-      if (imageResponse.ok) {
-        const { images } = await imageResponse.json();
-        frames = nodes
-          .filter((node) => images[node.id])
-          .map((node) => ({ name: node.name, image: images[node.id] }));
-      } else {
-        console.error("Figma images error", imageResponse.status);
-      }
-    }
+      .map((node) => ({ name: node.name }));
 
     return res.status(200).json({ key, thumbnail: file.thumbnailUrl, name: file.name, pages: pages.map((page) => page.name), frames });
   } catch (e) {

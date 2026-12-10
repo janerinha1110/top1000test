@@ -156,7 +156,7 @@
       card.className = "card";
       card.dataset.key = file.key;
 
-      const source = file.thumbnail || (file.frames[0] && file.frames[0].image);
+      const source = file.thumbnail;
       const image = document.createElement(source ? "img" : "div");
       image.className = "thumb";
       if (source) {
