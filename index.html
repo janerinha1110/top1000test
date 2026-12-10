@@ -257,14 +257,14 @@
         <img src="/assets/figma-badge.svg" alt="Figma">
       </div>
       <h1 class="display">Connecting to Figma...</h1>
-      <p class="sub" id="connect-sub">Finish signing in on the Figma tab we opened. We only ask to read files you choose to share.</p>
+      <p class="sub" id="connect-sub">Checking your Figma account. We only ask to read files you choose to share.</p>
       <ul class="checklist">
         <li id="c1"><span class="ring"></span>Opened Figma sign-in</li>
-        <li id="c2"><span class="ring"></span>Waiting for you to click Allow access</li>
+        <li id="c2"><span class="ring"></span>You allowed access</li>
         <li id="c3"><span class="ring"></span>Checking your account</li>
       </ul>
       <p class="alert" id="connect-error" role="alert" hidden style="margin-top:16px"></p>
-      <p class="auth-foot">Tab didn't open? <a class="link-green" id="same-tab" href="#">Open Figma sign-in &#8599;</a></p>
+      <p class="auth-foot">Stuck here? <button class="link-green" id="retry" type="button">Try connecting again</button></p>
       <button class="cancel" id="cancel" type="button">Cancel</button>
     </section>
     <p class="note">
@@ -380,9 +380,7 @@
     const MAX_UPLOAD_MB = 200;
 
     const $ = (id) => document.getElementById(id);
-    const channel = "BroadcastChannel" in window ? new BroadcastChannel("figma-auth") : null;
-    const projects = []; // { id, source: "link" | "upload", name, meta, thumbnail?, key?, file? }
-    let popup = null;
+        const projects = []; // { id, source: "link" | "upload", name, meta, thumbnail?, key?, file? }
     let user = null;
 
     /* ---------- Screens ---------- */
@@ -427,35 +425,16 @@
       });
     }
 
+    // Same-tab sign-in: the flow that already worked. Figma sends the user back to this page.
     function startConnect() {
-      $("landing-error").hidden = true;
-      $("connect-error").hidden = true;
-      const url = authUrl();
-      $("same-tab").href = url;
-      popup = window.open(url, "figma-auth", "width=560,height=760");
-      if (!popup) {
-        window.location.href = url; // popup blocked: sign in in this tab instead
-        return;
-      }
-      setCheck("c1", "ok");
-      setCheck("c2", "now");
-      setCheck("c3", "");
-      show("connecting");
+      window.location.href = authUrl();
     }
 
     document.querySelectorAll(".connect").forEach((b) => b.addEventListener("click", startConnect));
     $("nav-signin").addEventListener("click", startConnect);
     $("switch-account").addEventListener("click", startConnect);
-    $("same-tab").addEventListener("click", (e) => {
-      e.preventDefault();
-      if (popup && !popup.closed) popup.close();
-      window.location.href = authUrl();
-    });
-    $("cancel").addEventListener("click", () => {
-      if (popup && !popup.closed) popup.close();
-      localStorage.removeItem("figma_state");
-      show("landing");
-    });
+    $("retry").addEventListener("click", startConnect);
+    $("cancel").addEventListener("click", () => show("landing"));
 
     async function finishSignIn({ code, state, error }) {
       const expected = localStorage.getItem("figma_state");
@@ -470,7 +449,7 @@
         $("connect-error").textContent = message;
         $("connect-error").hidden = false;
       };
-      if (error) return fail("Figma access wasn't allowed. Use \"Open Figma sign-in\" to try again.");
+      if (error) return fail("Figma access wasn't allowed. Try again to connect.");
       if (!expected || state !== expected) return fail("Sign in could not be verified. Please try again.");
 
       try {
@@ -500,37 +479,13 @@
       $("to-projects").focus();
     }
 
-    // The main tab hears the sign-in tab's result here.
-    if (channel) {
-      channel.onmessage = (event) => {
-        if (event.data.type !== "result" || $("screen-connecting").hidden) return;
-        channel.postMessage({ type: "ack" });
-        if (popup && !popup.closed) popup.close();
-        finishSignIn(event.data);
-      };
-    }
-
-    // This tab is where Figma sent the user back to.
-    async function handleRedirect() {
+    function handleRedirect() {
       const query = new URLSearchParams(window.location.search);
-      const result = { type: "result", code: query.get("code"), state: query.get("state"), error: query.get("error") };
-      if (!result.code && !result.error) return;
+      const code = query.get("code");
+      const error = query.get("error");
+      if (!code && !error) return;
       history.replaceState(null, "", window.location.pathname); // drop the code from the URL
-
-      // If the original tab is waiting, hand it the result and close this one.
-      if (channel) {
-        const acked = new Promise((resolve) => {
-          channel.addEventListener("message", (e) => e.data.type === "ack" && resolve(true));
-          setTimeout(() => resolve(false), 800);
-        });
-        channel.postMessage(result);
-        if (await acked) {
-          document.body.innerHTML = '<p style="padding:48px;text-align:center;font:16px Inter,sans-serif">Signed in. You can close this tab.</p>';
-          window.close();
-          return;
-        }
-      }
-      finishSignIn(result); // nobody else is waiting: finish here
+      finishSignIn({ code, error, state: query.get("state") });
     }
 
     /* ---------- Projects ---------- */
