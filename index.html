@@ -226,7 +226,7 @@
         <p>The list goes up on billboards across Mumbai and Delhi, and in front of 1270+ recruiters. Apply with your Figma files. It takes under 20 minutes.</p>
         <button class="btn-green connect" type="button">
           <svg width="12" height="18" viewBox="0 0 38 57" aria-hidden="true"><path fill="currentColor" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0zM0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0zM19 0v19h9.5a9.5 9.5 0 1 0 0-19H19zM0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5zM0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
-          Apply now
+          Connect to Figma
           <span aria-hidden="true">&rarr;</span>
         </button>
       </div>
@@ -449,8 +449,13 @@
       $("connect-btn").firstChild.textContent = "Opening Figma... ";
       startConnect();
     });
-    document.querySelectorAll(".connect").forEach((b) => b.addEventListener("click", showConnectStep));
-    $("nav-signin").addEventListener("click", showConnectStep);
+    // One click: the landing button goes straight to Figma.
+    for (const b of [...document.querySelectorAll(".connect"), $("nav-signin")]) {
+      b.addEventListener("click", () => {
+        b.disabled = true;
+        startConnect();
+      });
+    }
     $("switch-account").addEventListener("click", startConnect);
     $("retry").addEventListener("click", startConnect);
     $("cancel").addEventListener("click", () => show("landing"));
