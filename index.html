@@ -7,8 +7,9 @@
   <link rel="icon" href="/assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@500;600;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
   <style>
+    /* ---------- Tokens (from the Final Design + Motion System) ---------- */
     :root {
       --bg: #f3f4f6;
       --surface: #ffffff;
@@ -16,182 +17,467 @@
       --ink: #0a1520;
       --text-2: #3d4650;
       --muted: #5c6670;
-      --faint: #677380;      /* darkened from #8C96A0 so small text passes 4.5:1 */
+      --faint: #8c96a0;
+      --logo: #9aa3ac;
       --line: #d5d9de;
       --line-soft: #edeef0;
+      --stroke: #e3e6ea;
       --green: #7fc241;
+      --green-hover: #8ccb52;
       --green-ink: #3f7418;
       --green-soft: rgba(127, 194, 65, .12);
+      --gold: #f7e394;
+      --amber: #b54708;
+      --amber-soft: #fff6e5;
       --danger: #b42318;
       --danger-soft: #fef3f2;
-      --shadow: 0 1px 2px rgba(10, 21, 32, .04), 0 12px 32px rgba(10, 21, 32, .06);
       --display: "Inter Tight", Inter, system-ui, sans-serif;
+
+      --instant: 100ms; --fast: 160ms; --base: 240ms; --slow: 400ms; --reveal: 600ms; --hero: 700ms;
+      --ease-enter: cubic-bezier(.16, 1, .3, 1);
+      --ease-state: cubic-bezier(.2, 0, 0, 1);
+      --ease-exit: cubic-bezier(.7, 0, .84, 0);
+      --ease-spring: cubic-bezier(.34, 1.3, .64, 1); /* spring 400/32/1: under 2% overshoot */
     }
     * { box-sizing: border-box; }
-    html { -webkit-font-smoothing: antialiased; }
+    html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
     body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
     button, input { font: inherit; color: inherit; }
     button { cursor: pointer; }
-    a { color: inherit; }
-    :focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+    img { display: block; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     [hidden] { display: none !important; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .num { font-variant-numeric: tabular-nums; }
 
-    /* Nav */
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 40px; }
-    .logo { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; text-decoration: none; }
-    .logo img { width: 30px; height: 30px; border-radius: 7px; }
-    .btn-ghost { height: 36px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; font-weight: 500; }
-    .btn-ghost:hover { border-color: var(--faint); }
-    .user-chip { display: flex; align-items: center; gap: 10px; padding: 3px 14px 3px 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 500; }
-    .avatar { display: grid; place-items: center; flex: none; border-radius: 50%; background: #f7e394; color: var(--ink); font-weight: 700; overflow: hidden; }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .user-chip .avatar { width: 30px; height: 30px; font-size: 12px; }
-
-    /* Shared */
+    /* ---------- Shared components ---------- */
     .display { margin: 0; font-family: var(--display); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; text-wrap: balance; }
     .sub { margin: 10px 0 0; color: var(--muted); font-size: 16px; text-wrap: pretty; }
-    .card { background: var(--surface); border-radius: 24px; box-shadow: var(--shadow); }
-    .btn-green {
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 24px;
-      border: 0; border-radius: 12px; background: var(--green); color: var(--ink); font-size: 17px; font-weight: 600;
-      transition: filter .15s, opacity .15s;
-    }
-    .btn-green:hover { filter: brightness(.95); }
-    .btn-green:disabled { opacity: .45; cursor: not-allowed; filter: none; }
-    .link-green { padding: 0; border: 0; background: none; color: var(--green-ink); font-weight: 600; text-decoration: none; }
-    .link-green:hover { text-decoration: underline; }
-    .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--green-soft); color: var(--green-ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
-    .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-    .pill.check::before { width: 10px; height: 6px; border-radius: 0; background: none; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg); }
-    .alert { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--stroke); border-radius: 20px; }
+    .eyebrow { margin: 0; color: var(--green-ink); font-size: 13px; font-weight: 600; }
 
-    /* Stepper */
+    /* Primary button: hover lifts colour + arrow slides, press scales, loading swaps to spinner */
+    .btn-green {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      height: 62px; padding: 0 28px; border: 0; border-radius: 12px; background: var(--green); color: var(--ink);
+      font-size: 18px; font-weight: 600; white-space: nowrap;
+      transition: background var(--fast) var(--ease-state), transform var(--instant) var(--ease-spring), opacity var(--base) var(--ease-state);
+    }
+    .btn-green .arrow { transition: transform var(--fast) var(--ease-state); }
+    .btn-green:hover:not(:disabled) { background: var(--green-hover); }
+    .btn-green:hover:not(:disabled) .arrow { transform: translateX(4px); }
+    .btn-green:active:not(:disabled), .btn-green.loading { transform: scale(.98); }
+    .btn-green:disabled:not(.loading) { background: #e3e6ea; color: var(--faint); cursor: not-allowed; }
+    .btn-green .sublabel { font-size: 15px; font-weight: 500; opacity: .7; }
+    .btn-green .busy { display: none; align-items: center; gap: 10px; }
+    .btn-green.loading .idle { display: none; }
+    .btn-green.loading .busy { display: inline-flex; animation: fade-in var(--fast) var(--ease-state); }
+    .btn-green.loading { cursor: progress; }
+    .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 900ms linear infinite; }
+
+    /* Text links: underline draws from the left */
+    .tlink { position: relative; padding: 0; border: 0; background: none; color: var(--green-ink); font-weight: 600; text-decoration: none; }
+    .tlink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--ease-state); }
+    .tlink:hover::after, .tlink:focus-visible::after { transform: scaleX(1); }
+
+    .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--green-soft); color: var(--green-ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .pill .pdot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; z-index: 50; display: flex; align-items: center; gap: 16px;
+      padding: 12px 18px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px;
+      transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+      transition: transform var(--fast) var(--ease-exit), opacity var(--fast) var(--ease-exit);
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; transition: transform var(--base) var(--ease-spring), opacity var(--base) var(--ease-enter); }
+    .toast button { padding: 0; border: 0; background: none; color: var(--green); font-weight: 600; }
+
+    /* Scroll reveals: fade + rise 12px once, children stagger */
+    .js .reveal { opacity: 0; transform: translateY(12px); }
+    .js .reveal.in { opacity: 1; transform: none; transition: opacity var(--reveal) var(--ease-enter), transform var(--reveal) var(--ease-enter); transition-delay: calc(var(--i, 0) * 60ms); }
+
+    @keyframes fade-in { from { opacity: 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+    @keyframes rise-line { from { transform: translateY(100%); } }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+
+    /* ---------- Nav (sticky after 80px) ---------- */
+    .nav {
+      position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between;
+      height: 72px; padding: 0 40px; border-bottom: 1px solid transparent;
+      transition: background 200ms var(--ease-state), border-color 200ms var(--ease-state), backdrop-filter 200ms var(--ease-state);
+      animation: fade-in var(--base) var(--ease-enter) both;
+    }
+    .nav.pinned { background: rgba(255, 255, 255, .85); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: var(--stroke); }
+    .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 17px; font-weight: 600; text-decoration: none; }
+    .logo img { width: 30px; height: 30px; border-radius: 7px; }
+    .nav-right { display: flex; align-items: center; gap: 28px; }
+    .nav-link { color: var(--muted); font-size: 14px; text-decoration: none; position: relative; }
+    .nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--ease-state); }
+    .nav-link:hover { color: var(--ink); }
+    .nav-link:hover::after { transform: scaleX(1); }
+    .btn-ghost { height: 35px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; font-weight: 500; transition: border-color var(--fast) var(--ease-state); }
+    .btn-ghost:hover { border-color: var(--faint); }
+    .user-chip { display: flex; align-items: center; gap: 10px; padding: 3px 14px 3px 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 500; }
+    .avatar { display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--gold); color: var(--ink); font-weight: 700; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .user-chip .avatar { width: 29px; height: 29px; font-size: 12px; }
+
+    /* ---------- Screen transitions ---------- */
+    .screen { animation: fade-in var(--base) var(--ease-enter); }
+
+    /* ================= 01 LANDING ================= */
+    .landing { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 1440px; margin: 0 auto; padding: 0 32px 32px; }
+
+    .hero-copy { display: grid; gap: 48px; padding: 64px 56px 56px; }
+    .headline { font-size: clamp(44px, 7.5vw, 108px); letter-spacing: -.046em; line-height: 1.11; text-wrap: initial; }
+    .headline .line { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+    .headline .line-inner { display: inline-flex; align-items: center; gap: .26em; }
+    .js .headline .line-inner { animation: rise-line var(--hero) var(--ease-enter) both; animation-delay: calc(120ms + var(--l) * 90ms); }
+    .highlight { position: relative; display: inline-block; padding: .02em .185em .09em; }
+    .highlight::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: .15em; background: var(--green); transform-origin: left; }
+    .highlight { isolation: isolate; }
+    .js .highlight::before { animation: grow-x 500ms var(--ease-enter) 380ms both; }
+    @keyframes grow-x { from { transform: scaleX(0); } }
+    .hero-bottom { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 40px; padding-top: 32px; }
+    .hero-bottom::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--stroke); transform-origin: left; }
+    .js .hero-bottom::before { animation: grow-x 600ms var(--ease-enter) 600ms both; }
+    .hero-bottom p { max-width: 560px; margin: 0; color: var(--muted); font-size: 18px; }
+    .js .hero-bottom p { animation: rise var(--slow) var(--ease-enter) 650ms both; }
+    .js .hero-bottom .btn-green { animation: rise var(--slow) var(--ease-enter) 710ms both; }
+
+    .section { display: grid; gap: 16px; padding-top: 32px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 8px; }
+    .section-head h2 { margin: 0; font-family: var(--display); font-size: 32px; font-weight: 600; letter-spacing: -1px; }
+    .section-head p { margin: 0; color: var(--faint); font-size: 14px; }
+
+    /* Benefits */
+    .benefits-head h2 { font-weight: 500; }
+    .benefits { display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0; }
+    .benefit { display: grid; align-content: start; gap: 6px; padding: 24px 32px; border-right: 1px solid var(--line-soft); transition: background var(--fast) var(--ease-state); }
+    .benefit:last-child { border-right: 0; }
+    .benefit:hover { background: var(--surface-2); }
+    .benefit-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+    .benefit-key { display: flex; align-items: baseline; gap: 6px; }
+    .benefit-key b { font-family: var(--display); font-size: 32px; font-weight: 500; letter-spacing: -1.2px; }
+    .benefit-key span { color: var(--faint); font-size: 15px; font-weight: 500; }
+    .benefit-ill { width: 56px; height: 56px; transition: transform var(--fast) var(--ease-state); }
+    .benefit:hover .benefit-ill { transform: translateY(-2px); }
+    .benefit h3 { margin: 0; font-size: 15px; font-weight: 600; }
+    .benefit p { margin: 0; color: var(--faint); font-size: 13px; }
+    /* Illustration draw: outline strokes first, then fills, green accents last */
+    .benefit-ill path { transition: fill-opacity 400ms var(--ease-enter); }
+    .js .benefit-ill:not(.drawn) path { fill-opacity: 0; }
+    .js .benefit-ill:not(.drawn) path.accent { fill-opacity: 0; }
+    .benefit-ill.drawing path { stroke: #0b1a2a; stroke-width: .6; animation: draw 600ms var(--ease-enter) forwards; }
+    .benefit-ill.drawn path { fill-opacity: 1; stroke-opacity: 0; transition: fill-opacity 400ms var(--ease-enter), stroke-opacity 400ms var(--ease-enter) 200ms; }
+    .benefit-ill.drawn path.accent { transition-delay: 300ms; }
+
+    /* Companies */
+    .companies { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 24px 32px; }
+    .companies h3, .strip h3 { margin: 0; font-size: 15px; font-weight: 600; }
+    .companies small { color: var(--faint); font-size: 13px; }
+    .logos { display: flex; align-items: center; gap: 48px; flex-wrap: wrap; justify-content: flex-end; }
+    .wm { color: var(--logo); font-size: 24px; line-height: 1; transition: color var(--fast) var(--ease-state); }
+    .wm:hover { color: var(--ink); }
+    .wm.oswald { font-family: Oswald, sans-serif; font-weight: 700; }
+    .w9 { font-weight: 900; } .w8 { font-weight: 800; } .w7 { font-weight: 700; } .w6 { font-weight: 600; }
+    .js .logos .wm { opacity: 0; transform: translateX(-6px); }
+    .js .logos.in .wm { opacity: 1; transform: none; transition: opacity 400ms var(--ease-enter), transform 400ms var(--ease-enter), color var(--fast) var(--ease-state); transition-delay: calc(var(--i) * 40ms), calc(var(--i) * 40ms), 0ms; }
+
+    /* How to apply strip */
+    .strip { display: flex; align-items: center; gap: 20px; padding: 18px 32px; }
+    .strip h3 { margin-right: auto; }
+    .strip ol { display: contents; list-style: none; }
+    .step { display: flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 14px; white-space: nowrap; }
+    .step-num { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--green-soft); color: var(--green-ink); font-size: 11px; font-weight: 700; transition: background 300ms var(--ease-state), color 300ms var(--ease-state); }
+    .step-arrow { width: 14px; height: 14px; color: #c2c8ce; stroke-width: 2; }
+    .js .strip .step-num { background: var(--surface-2); color: var(--faint); }
+    .js .strip.in .step-num { background: var(--green-soft); color: var(--green-ink); transition-delay: calc(var(--i) * 160ms); }
+    .js .strip .step-arrow path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+    .js .strip.in .step-arrow path { animation: draw 300ms var(--ease-enter) forwards; animation-delay: calc(var(--i) * 160ms + 80ms); }
+
+    /* Certificate */
+    .cert { display: grid; grid-template-columns: 480px minmax(0, 1fr); gap: 8px; padding: 8px; }
+    .cert-copy { display: grid; align-content: center; gap: 18px; padding: 40px; }
+    .cert-copy h3 { margin: 0; font-family: var(--display); font-size: 30px; font-weight: 600; letter-spacing: -.9px; line-height: 1.15; }
+    .cert-copy > p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 15px; }
+    .points { display: grid; gap: 10px; margin: 0; padding: 8px 0 0; list-style: none; }
+    .points li { display: flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 14px; }
+    .check { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--green-soft); color: var(--green-ink); }
+    .check .ico { width: 12px; height: 12px; stroke-width: 2.5; }
+    .js .points .ico path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+    .js .points span.t { opacity: 0; }
+    .js .points.in .ico path { animation: draw 300ms var(--ease-enter) forwards; animation-delay: calc(var(--i) * 80ms + 200ms); }
+    .js .points.in span.t { opacity: 1; transition: opacity 300ms var(--ease-enter); transition-delay: calc(var(--i) * 80ms + 400ms); }
+    .cert-stage { display: grid; place-items: center; min-height: 460px; padding: 32px; border-radius: 14px; background: var(--bg); }
+    .cert-img { position: relative; width: min(560px, 100%); border-radius: 4px; overflow: hidden; box-shadow: 0 24px 48px rgba(10, 21, 32, .18), 0 4px 12px rgba(10, 21, 32, .08); }
+    .cert-img img { width: 100%; height: auto; }
+    .js .cert-img { opacity: 0; transform: translateY(24px); box-shadow: none; }
+    .js .cert-img.in { opacity: 1; transform: none; box-shadow: 0 24px 48px rgba(10, 21, 32, .18), 0 4px 12px rgba(10, 21, 32, .08); transition: opacity 700ms var(--ease-enter) 200ms, transform 700ms var(--ease-enter) 200ms, box-shadow 700ms var(--ease-enter) 200ms; }
+    /* One light sweep across the gold seal (masked to the seal) */
+    .seal-sweep { position: absolute; left: 9.5%; top: 34%; width: 22%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; pointer-events: none; }
+    .seal-sweep::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .65) 50%, transparent 65%); transform: translateX(-120%); }
+    .cert-img.in .seal-sweep::after { animation: sweep 900ms var(--ease-state) 900ms both; }
+    @keyframes sweep { to { transform: translateX(120%); } }
+
+    /* Recruiters */
+    .testimonials { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 16px; }
+    .story { display: flex; flex-direction: column; gap: 12px; padding: 32px; border-radius: 20px; background: var(--ink); color: #fff; }
+    .story > img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; }
+    .story .big { margin-top: auto; font-family: var(--display); font-size: 88px; font-weight: 700; letter-spacing: -4px; line-height: 1; color: var(--gold); }
+    .story .label { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 500; }
+    .js .story .label { opacity: 0; transition: opacity 400ms var(--ease-enter); }
+    .story .label.in { opacity: 1; }
+    .story .person { margin-top: 4px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .12); }
+    .story .person b { display: block; font-size: 15px; font-weight: 600; }
+    .story .person span { color: #a7b6c2; font-size: 13px; }
+    .quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .quote { display: flex; flex-direction: column; gap: 20px; padding: 28px; }
+    .quote .ico { width: 20px; height: 20px; color: var(--green); }
+    .quote p { margin: 0; color: #2a333c; font-size: 15px; }
+    .who { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+    .who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .who b { display: block; font-size: 13px; font-weight: 600; }
+    .who span { color: var(--faint); font-size: 11px; }
+
+    /* Judges */
+    .judges-row { display: grid; grid-template-columns: 840fr 520fr; gap: 16px; }
+    .judges-card, .press-card { display: grid; align-content: start; gap: 20px; padding: 28px; }
+    .judges { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .judge { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 14px; background: var(--surface-2); }
+    .judge-photo { width: 64px; height: 64px; flex: none; border-radius: 50%; overflow: hidden; }
+    .judge-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .js .judge-photo img { transform: scale(1.04); }
+    .js .judges.in .judge-photo img { transform: none; transition: transform 700ms var(--ease-enter); }
+    .judge b { display: block; font-family: var(--display); font-size: 17px; font-weight: 600; }
+    .judge span { color: var(--muted); font-size: 13px; }
+    .press { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 96px; padding: 0 8px; flex-wrap: wrap; }
+    .press .oswald { font-size: 22px; line-height: .95; }
+    .google small { display: block; color: var(--faint); font-size: 11px; }
+    .google b { color: #7a848e; font-size: 15px; font-weight: 600; }
+
+    /* Final CTA */
+    .final { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 72px 64px; border-radius: 24px; background: var(--ink); color: #fff; text-align: center; }
+    .final .eyebrow { color: var(--green); }
+    .final h2 { margin: 0; font-family: var(--display); font-size: clamp(40px, 5vw, 64px); font-weight: 700; letter-spacing: -2.8px; line-height: 1.05; overflow: hidden; padding-bottom: .06em; }
+    .final h2 span { display: inline-block; }
+    .js .final h2 span { transform: translateY(100%); }
+    .js .final.in h2 span { transform: none; transition: transform 700ms var(--ease-enter) 120ms; }
+    .final > p:not(.eyebrow) { margin: 0; color: #a7b6c2; font-size: 17px; }
+    .chips { position: relative; display: flex; gap: 8px; padding: 8px 0; flex-wrap: wrap; justify-content: center; }
+    .chip { position: relative; z-index: 1; height: 37px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 999px; background: rgba(255, 255, 255, .06); color: #dce3e8; font-size: 14px; font-weight: 500; transition: color 280ms var(--ease-state); }
+    .chip[aria-checked="true"] { color: var(--ink); font-weight: 600; }
+    .chip-pill { position: absolute; z-index: 0; border-radius: 999px; background: #fff; transition: transform 280ms var(--ease-spring), width 280ms var(--ease-spring); }
+    .final small { color: #8fa1b0; font-size: 13px; }
+
+    footer.foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 8px 8px; color: var(--faint); font-size: 13px; }
+    .foot .logo { font-size: 14px; }
+    .foot .logo img { width: 24px; height: 24px; border-radius: 6px; }
+
+    /* ================= 02 / 03 AUTH CARD ================= */
+    .center { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 64px 24px 48px; }
+    .auth { width: 100%; max-width: 560px; padding: 48px 48px 40px; text-align: center; border-radius: 24px; box-shadow: 0 1px 2px rgba(10, 21, 32, .04), 0 12px 32px rgba(10, 21, 32, .06); }
+    .auth h1 { font-size: 40px; }
+    .screen .auth { animation: card-in var(--slow) var(--ease-enter) both; }
+    .screen .stepper { animation: fade-in var(--slow) var(--ease-enter) 60ms both; }
+    .screen .note { animation: fade-in var(--slow) var(--ease-enter) 120ms both; }
+    @keyframes card-in { from { opacity: 0; transform: scale(.98); } }
+    .auth.leaving { opacity: 0; transform: translateY(8px); transition: opacity var(--base) var(--ease-exit), transform var(--base) var(--ease-exit); }
+
     .stepper { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
     .stepper li { display: flex; align-items: center; gap: 8px; color: var(--faint); white-space: nowrap; }
-    .stepper li + li::before { content: ""; width: 32px; height: 1px; margin-right: 4px; background: var(--line); }
-    .dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); font-size: 10px; font-weight: 700; }
+    .stepper li + li::before { content: ""; width: 32px; height: 1px; margin-right: 4px; background: var(--line); background-image: linear-gradient(var(--green), var(--green)); background-size: 0 100%; background-repeat: no-repeat; }
+    .stepper li.done + li::before { background-size: 100% 100%; transition: background-size 400ms var(--ease-enter) 120ms; }
+    .dot { position: relative; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); font-size: 10px; font-weight: 700; transition: background 400ms var(--ease-enter), border-color 400ms var(--ease-enter), color 400ms var(--ease-enter); }
     .stepper .active { color: var(--ink); font-weight: 600; }
     .stepper .active .dot { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .stepper .active .dot::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1.5px solid var(--ink); animation: ring 500ms var(--ease-enter) both; }
+    @keyframes ring { from { transform: scale(1); opacity: .4; } to { transform: scale(1.6); opacity: 0; } }
     .stepper .done { color: var(--muted); }
-    .stepper .done .dot { border-color: var(--green); background: var(--green); color: transparent; position: relative; }
+    .stepper .done .dot { border-color: var(--green); background: var(--green); color: transparent; }
     .stepper .done .dot::after { content: ""; position: absolute; width: 8px; height: 4px; border: solid var(--ink); border-width: 0 0 1.6px 1.6px; transform: translateY(-1px) rotate(-45deg); }
 
-    /* Landing */
-    .landing { padding: 0 32px 48px; }
-    .hero { max-width: 1376px; margin: 0 auto; padding: 72px 56px 56px; }
-    .hero h1 { font-size: clamp(44px, 7.4vw, 104px); max-width: 960px; }
-    .highlight { display: inline-block; padding: 0 18px; border-radius: 14px; background: var(--green); }
-    .hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line-soft); }
-    .hero-foot p { max-width: 520px; margin: 0; color: var(--muted); font-size: 17px; }
-    .how { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1376px; margin: 20px auto 0; padding: 18px 28px; border-radius: 16px; background: var(--surface); }
-    .how h2 { margin: 0; font-size: 14px; }
-    .how ol { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--text-2); counter-reset: how; }
-    .how li { display: flex; align-items: center; gap: 8px; counter-increment: how; }
-    .how li::before { content: counter(how); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--green-soft); color: var(--green-ink); font-size: 11px; font-weight: 700; }
-
-    /* Centered auth card (screens 02 and 03) */
-    .center { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 64px 24px 48px; }
-    .auth { width: 100%; max-width: 560px; padding: 48px 48px 40px; text-align: center; }
-    .auth h1 { font-size: 40px; }
     .badges { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 32px; }
-    .badges img, .badges svg { width: 64px; height: 64px; border-radius: 16px; }
+    .badges img { width: 64px; height: 64px; border-radius: 16px; }
+    .figma-wrap { position: relative; }
+    .figma-wrap::before { content: ""; position: absolute; inset: 0; border-radius: 16px; background: var(--ink); opacity: 0; }
+    .waiting .figma-wrap::before { animation: breathe 1600ms var(--ease-state) infinite; }
+    @keyframes breathe { 0% { transform: scale(1); opacity: .35; } 100% { transform: scale(1.15); opacity: 0; } }
+    .figma-wrap img { position: relative; }
     .link-dots { display: flex; gap: 6px; }
-    .link-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.2s infinite ease-in-out; }
-    .link-dots i:nth-child(2) { animation-delay: .15s; } .link-dots i:nth-child(3) { animation-delay: .3s; }
-    .link-dots i:nth-child(4) { animation-delay: .45s; } .link-dots i:nth-child(5) { animation-delay: .6s; }
-    @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-    .link-done { display: flex; align-items: center; }
-    .link-done::before, .link-done::after { content: ""; width: 16px; height: 2px; background: var(--green); }
-    .tick { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green); }
+    .link-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); opacity: .25; animation: packet 1200ms linear infinite; animation-delay: calc(var(--d) * 120ms); }
+    @keyframes packet { 0%, 40%, 100% { opacity: .25; } 20% { opacity: 1; } }
+    .link-done { position: relative; display: flex; align-items: center; }
+    .link-done::before, .link-done::after { content: ""; width: 16px; height: 2px; background: var(--green); transform: scaleX(0); }
+    .link-done::before { transform-origin: right; } .link-done::after { transform-origin: left; }
+    .screen .link-done::before, .screen .link-done::after { animation: line-out 240ms var(--ease-enter) 300ms forwards; }
+    @keyframes line-out { to { transform: scaleX(1); } }
+    .tick { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green); }
     .tick::after { content: ""; width: 10px; height: 5px; margin-top: -2px; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+    .tick::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--green); opacity: 0; }
+    .screen .tick { animation: pop 350ms var(--ease-spring) 540ms both; }
+    .screen .tick::before { animation: burst 600ms var(--ease-enter) 700ms; }
+    @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+    @keyframes burst { from { transform: scale(1); opacity: .5; } to { transform: scale(1.8); opacity: 0; } }
+
     .checklist { margin: 28px 0 0; padding: 0; list-style: none; border-radius: 14px; background: var(--surface-2); text-align: left; }
-    .checklist li { display: flex; align-items: center; gap: 12px; padding: 13px 16px; color: var(--faint); font-size: 14px; }
+    .checklist li { display: flex; align-items: center; gap: 12px; padding: 13px 16px; color: var(--faint); font-size: 14px; transition: color 200ms var(--ease-state); }
     .checklist li + li { border-top: 1px solid var(--line-soft); }
-    .checklist .ring { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--line); }
+    .checklist .ring { position: relative; width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--line); }
     .checklist .now { color: var(--ink); font-weight: 600; }
-    .checklist .now .ring { border: 2px solid var(--green); border-top-color: transparent; animation: spin .9s linear infinite; }
+    .checklist .now .ring { border: 2px solid var(--green); border-top-color: transparent; animation: spin 900ms linear infinite; }
     .checklist .ok { color: var(--ink); }
-    .checklist .ok .ring { position: relative; border: 0; background: var(--green); }
+    .checklist .ok .ring { border: 0; background: var(--green); animation: pop 300ms var(--ease-spring) both; }
     .checklist .ok .ring::after { content: ""; position: absolute; left: 6px; top: 6px; width: 9px; height: 5px; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
-    @keyframes spin { to { transform: rotate(360deg); } }
     .auth-foot { margin: 24px 0 0; color: var(--muted); font-size: 14px; }
+    .delayed { animation: fade-in 300ms var(--ease-enter) 6000ms both; }
     .cancel { margin-top: 8px; padding: 4px 8px; border: 0; background: none; color: var(--faint); font-size: 14px; }
     .cancel:hover { color: var(--ink); }
     .note { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 13px; }
+    .alert { margin: 16px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
 
+    .title-swap { animation: rise 300ms var(--ease-enter) both; }
     .account { margin-top: 28px; border: 1px solid var(--line-soft); border-radius: 14px; overflow: hidden; text-align: left; }
+    .screen .account { animation: rise 300ms var(--ease-enter) 200ms both; }
     .account-head { display: flex; align-items: center; gap: 14px; padding: 16px 16px 16px 18px; }
     .account .avatar { width: 44px; height: 44px; font-size: 15px; }
     .account-name { margin: 0; font-size: 16px; font-weight: 600; }
     .account-mail { margin: 0; color: var(--faint); font-size: 13px; overflow-wrap: anywhere; }
     .account-head .pill { margin-left: auto; }
+    .screen .account .pdot { animation: dot-pulse 800ms var(--ease-state) 500ms; }
+    @keyframes dot-pulse { 50% { transform: scale(1.8); opacity: .5; } }
     .perm { margin: 0; padding: 12px 18px; list-style: none; background: var(--surface-2); border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 13px; }
     .perm li { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
-    .auth .btn-green { width: 100%; margin-top: 24px; }
+    .perm .ico { width: 14px; height: 14px; }
+    .screen .perm li { animation: fade-in 240ms var(--ease-enter) both; animation-delay: calc(400ms + var(--i) * 60ms); }
+    .auth .btn-green { width: 100%; height: 56px; margin-top: 24px; font-size: 17px; }
+    .screen #to-projects { animation: fade-in 240ms var(--ease-enter) 500ms both; }
 
-    /* Add projects (screen 04) */
+    /* ================= 04 ADD PROJECTS ================= */
     .projects { max-width: 1440px; margin: 0 auto; padding: 24px 32px 32px; }
     .projects-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 0 8px 28px; }
     .projects-head h1 { font-size: 48px; }
-    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
-    .panel { padding: 28px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: stretch; }
+    .panel { display: flex; flex-direction: column; padding: 28px; }
     .panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
     .panel-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
-    .panel-head span { color: var(--faint); font-size: 13px; }
+    .counter { color: var(--faint); font-size: 13px; }
+    .roll { display: inline-block; overflow: hidden; height: 1.5em; line-height: 1.5; vertical-align: top; }
+    .roll span { display: block; }
+    .roll.go span { animation: roll 200ms var(--ease-enter); }
+    @keyframes roll { from { transform: translateY(100%); } }
     .slots { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-    .project { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 14px 14px 14px 16px; border: 1px solid var(--line-soft); border-radius: 14px; }
+    .project { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 14px 14px 14px 16px; border: 1px solid var(--line-soft); border-radius: 14px; overflow: hidden; }
+    .project.new { animation: row-in 280ms var(--ease-enter); }
+    @keyframes row-in { from { opacity: 0; max-height: 62px; } to { max-height: 120px; } }
+    .project.new .pill { animation: pop 160ms var(--ease-spring) 120ms both; }
+    .project.removing { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: -12px; border-width: 0; transition: all 200ms var(--ease-exit); }
     .project-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--surface-2); overflow: hidden; }
     .project-icon img { width: 100%; height: 100%; object-fit: cover; }
     .project-icon b { font-size: 10px; letter-spacing: .04em; color: var(--muted); }
+    .project-icon .ico { width: 18px; height: 18px; }
     .project-name { margin: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .project-meta { margin: 2px 0 0; color: var(--faint); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .x { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--faint); }
+    .project-meta .tlink { font-size: 13px; }
+    .x { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--faint); transition: background var(--fast) var(--ease-state), color var(--fast) var(--ease-state); }
     .x:hover { background: var(--danger-soft); color: var(--danger); }
-    .entry { display: flex; align-items: center; gap: 10px; height: 62px; padding: 0 12px 0 16px; border: 1.5px solid var(--ink); border-radius: 14px; }
-    .entry.busy { border-color: var(--green); }
+    .x .ico { width: 14px; height: 14px; }
+    .skeleton { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 14px; height: 74px; padding: 0 16px; border: 1px solid var(--line-soft); border-radius: 14px; color: var(--faint); font-size: 14px; }
+    .shimmer { position: relative; overflow: hidden; border-radius: 10px; background: var(--surface-2); }
+    .shimmer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .8), transparent); transform: translateX(-100%); animation: shimmer 1200ms linear infinite; }
+    @keyframes shimmer { to { transform: translateX(100%); } }
+    .entry-wrap { display: grid; gap: 6px; }
+    .entry { display: flex; align-items: center; gap: 10px; height: 62px; padding: 0 12px 0 16px; border: 1.5px solid var(--ink); border-radius: 14px; transition: border-color var(--fast) var(--ease-state); }
+    .entry .ico { width: 16px; height: 16px; color: var(--faint); }
+    .entry.ok { border-color: var(--green); }
+    .entry.bad { border-color: var(--danger); }
+    .entry.shake { animation: shake 300ms linear; }
+    @keyframes shake { 16%, 50%, 83% { transform: translateX(-6px); } 33%, 66% { transform: translateX(6px); } }
     .entry input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; font-size: 15px; }
     .entry input::placeholder { color: var(--faint); }
-    .btn-paste { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface-2); font-size: 14px; font-weight: 600; }
+    .helper { margin: 0; padding-left: 4px; color: var(--danger); font-size: 13px; animation: fade-in var(--fast) var(--ease-enter); }
+    .btn-paste { min-width: 60px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface-2); font-size: 14px; font-weight: 600; transition: background var(--fast) var(--ease-state), color var(--fast) var(--ease-state); }
     .btn-paste:hover { background: var(--line-soft); }
-    .empty-slot { display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 16px; border: 1.5px dashed var(--line); border-radius: 14px; color: var(--faint); font-size: 14px; }
-    .upload { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); font-size: 14px; color: var(--muted); transition: background .15s, box-shadow .15s; }
+    .btn-paste.done { color: var(--green-ink); }
+    .empty-slot { display: flex; align-items: center; gap: 14px; width: 100%; height: 50px; padding: 0 16px; border: 1.5px dashed var(--line); border-radius: 14px; background: none; color: #c2c8ce; font-size: 14px; text-align: left; transition: border-color var(--fast) var(--ease-state), color var(--fast) var(--ease-state); }
+    .empty-slot .plus { margin-left: auto; opacity: 0; transition: opacity var(--fast) var(--ease-state); }
+    .empty-slot:hover { border-style: solid; border-color: rgba(10, 21, 32, .2); color: var(--muted); }
+    .empty-slot:hover .plus { opacity: 1; }
+    .upload { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); color: var(--muted); font-size: 14px; transition: background var(--fast) var(--ease-state), box-shadow var(--fast) var(--ease-state); }
     .upload.over { background: var(--green-soft); box-shadow: inset 0 0 0 1.5px var(--green); }
     .upload strong { color: var(--ink); font-weight: 600; }
     .upload-actions { display: flex; gap: 8px; flex: none; }
     .upload-actions button { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 13px; font-weight: 600; }
-    .upload-actions button:hover { border-color: var(--faint); }
-    .problems { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
-    .problems li { padding: 10px 14px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 13px; overflow-wrap: anywhere; }
-    .panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+    .panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+    .panel-spacer { flex: 1; min-height: 24px; }
     .panel-foot p { margin: 0; color: var(--faint); font-size: 14px; }
-    .panel-foot .btn-green { height: 50px; }
-    .toast { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: right; }
+    .panel-foot .btn-green { height: 50px; padding: 0 24px; font-size: 17px; }
 
     .help h2 { margin: 0 0 16px; font-size: 17px; font-weight: 600; }
-    .mock { padding: 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--line-soft); font-size: 12px; }
-    .mock-bar { display: flex; align-items: center; justify-content: space-between; margin: -12px -12px 12px; padding: 10px 12px; border-radius: 12px 12px 0 0; background: var(--surface); }
-    .mock-share { height: 24px; padding: 0 10px; border-radius: 6px; background: #0d6efd; color: #fff; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #0d6efd; }
-    .mock-panel { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 10px; background: var(--surface); box-shadow: 0 6px 18px rgba(10, 21, 32, .1); font-weight: 600; }
-    .mock-copy { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1.5px solid var(--green); border-radius: 6px; color: #0a58ca; font-weight: 600; }
-    .steps { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; counter-reset: s; font-size: 15px; color: var(--text-2); }
-    .steps li { display: flex; gap: 12px; counter-increment: s; }
-    .steps li::before { content: counter(s); display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--green-soft); color: var(--green-ink); font-size: 11px; font-weight: 700; }
-    .tip { margin-top: 28px; padding: 16px; border-radius: 12px; background: var(--surface-2); }
+    .mock { position: relative; padding: 0 12px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--line-soft); font-size: 11px; overflow: hidden; }
+    .mock-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -12px 12px; padding: 10px 12px; background: var(--surface); }
+    .mock-bar .who-dot { width: 16px; height: 16px; margin-left: auto; border-radius: 50%; background: #9747ff; }
+    .mock-share { display: grid; place-items: center; height: 24px; padding: 0 10px; border-radius: 6px; background: #0d99ff; color: #fff; font-weight: 600; transition: box-shadow var(--fast) var(--ease-state); }
+    .mock-dialog { padding: 12px; border-radius: 10px; background: var(--surface); box-shadow: 0 6px 18px rgba(10, 21, 32, .1); transition: opacity var(--base) var(--ease-enter), transform var(--base) var(--ease-enter); }
+    .mock-row { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+    .mock-copy { display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 6px; color: #0d99ff; font-weight: 500; transition: box-shadow var(--fast) var(--ease-state); }
+    .mock-copy .ico { width: 11px; height: 11px; }
+    .mock-access { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 10px; }
+    .mock-access small { display: block; color: var(--faint); font-size: 9px; }
+    .mock-toast { position: absolute; left: 50%; bottom: 10px; padding: 4px 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 10px; opacity: 0; transform: translate(-50%, 6px); transition: opacity var(--fast) var(--ease-enter), transform var(--fast) var(--ease-enter); }
+    .cursor { position: absolute; left: 70%; top: 85%; width: 14px; height: 18px; transition: left 800ms var(--ease-enter), top 800ms var(--ease-enter); pointer-events: none; }
+    .ripple { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: rgba(13, 153, 255, .35); opacity: 0; pointer-events: none; }
+    .ripple.go { animation: ripple 400ms var(--ease-enter); }
+    @keyframes ripple { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+    .mock[data-beat="1"] .mock-dialog { opacity: 0; transform: translateY(4px); }
+    .mock[data-beat="2"] .cursor, .mock[data-beat="3"] .cursor { }
+    .mock[data-beat="2"] .mock-share, .mock.final-frame .mock-share { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #0d99ff; }
+    .mock[data-beat="3"] .mock-copy, .mock[data-beat="4"] .mock-copy, .mock.final-frame .mock-copy { box-shadow: inset 0 0 0 1.5px var(--green); }
+    .mock[data-beat="4"] .mock-toast { opacity: 1; transform: translate(-50%, 0); }
+    .steps { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--text-2); }
+    .steps li { display: flex; gap: 12px; }
+    .steps .n { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); color: var(--faint); font-size: 11px; font-weight: 700; transition: background var(--fast) var(--ease-state), color var(--fast) var(--ease-state); }
+    .steps li.on .n, .mock.final-frame ~ .steps .n { background: var(--green-soft); color: var(--green-ink); }
+    .tip { margin-top: auto; padding: 16px; border-radius: 12px; background: var(--surface-2); }
     .tip h3 { margin: 0 0 4px; font-size: 14px; }
     .tip p { margin: 0; color: var(--muted); font-size: 14px; }
 
-    @media (max-width: 1000px) {
-      .grid { grid-template-columns: 1fr; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1100px) {
+      .benefits { grid-template-columns: 1fr 1fr; }
+      .benefit:nth-child(2) { border-right: 0; }
+      .benefit:nth-child(-n+2) { border-bottom: 1px solid var(--line-soft); }
+      .cert, .testimonials, .judges-row, .grid { grid-template-columns: 1fr; }
+      .companies, .strip { flex-wrap: wrap; }
+      .logos { justify-content: flex-start; gap: 28px; }
       .projects-head { flex-direction: column; align-items: flex-start; }
+      .story .big { margin-top: 32px; }
     }
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .nav { padding: 0 16px; }
+      .nav-link { display: none; }
       .user-chip .name { display: none; }
       .user-chip { padding: 3px; }
-      .landing { padding: 0 12px 32px; }
-      .hero { padding: 40px 24px 28px; }
-      .hero-foot, .how, .panel-foot, .upload { flex-direction: column; align-items: stretch; }
+      .landing { padding: 0 12px 24px; }
+      .hero-copy { gap: 32px; padding: 36px 22px 28px; }
+      .headline .line-inner { flex-wrap: wrap; row-gap: 0; }
+      .hero-bottom, .panel-foot, .upload, .section-head { flex-direction: column; align-items: stretch; }
+      .hero-bottom .btn-green { width: 100%; }
+      .benefits, .quotes, .judges { grid-template-columns: 1fr; }
+      .benefit { border-right: 0; border-bottom: 1px solid var(--line-soft); }
+      .benefit:last-child { border-bottom: 0; }
+      .companies, .strip, .cert-copy { padding: 20px; }
+      .strip { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .step-arrow { display: none; }
+      .cert-stage { min-height: 0; padding: 16px; }
+      .final { padding: 48px 20px; }
+      .final .btn-green { width: 100%; }
+      footer.foot { flex-direction: column; text-align: center; }
       .center { padding: 32px 12px; }
       .auth { padding: 32px 22px 28px; }
       .auth h1 { font-size: 32px; }
@@ -205,90 +491,287 @@
       .project { grid-template-columns: 40px minmax(0, 1fr) auto; }
       .project .pill { display: none; }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+    /* Reduced motion: 120ms opacity fades only; counters show final values; loops stop */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 120ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 120ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+      .js .reveal, .js .cert-img, .js .logos .wm { transform: none !important; }
+      .headline .line-inner, .final h2 span { animation: none !important; transform: none !important; }
+      .spinner, .checklist .now .ring { animation: pulse-o 1600ms linear infinite !important; animation-duration: 1600ms !important; animation-iteration-count: infinite !important; border-color: currentColor; }
+      @keyframes pulse-o { 50% { opacity: .4; } }
+      .entry.shake { animation: none !important; }
+    }
   </style>
 </head>
 <body>
-  <header class="nav">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-figma" viewBox="0 0 24 24"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"/><path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"/><path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"/><path d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"/><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-pen-off" viewBox="0 0 24 24"><path d="m10 10-6.2 6.2a2 2 0 0 0-.5.9L2 22l4.9-1.3a2 2 0 0 0 .9-.5L14 14"/><path d="m12.4 7.6 4.3-4.3a2.1 2.1 0 1 1 3 3l-4.3 4.3"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  </svg>
+
+  <header class="nav" id="nav">
     <a class="logo" href="/"><img src="/assets/logo.png" alt="">LearnTube.ai</a>
-    <button class="btn-ghost" id="nav-signin" type="button">Sign in</button>
-    <div class="user-chip" id="user-chip" hidden>
-      <span class="avatar" id="chip-avatar" aria-hidden="true"></span>
-      <span class="name" id="chip-name"></span>
+    <div class="nav-right">
+      <a class="nav-link" href="#judges">How we judge</a>
+      <a class="nav-link" href="https://top1000.learntube.ai/">The 2025 list</a>
+      <button class="btn-ghost" id="nav-signin" type="button">Sign in</button>
+      <div class="user-chip" id="user-chip" hidden>
+        <span class="avatar" id="chip-avatar" aria-hidden="true"></span>
+        <span class="name" id="chip-name"></span>
+      </div>
     </div>
   </header>
 
-  <!-- 01 Landing (hero only) -->
+  <div class="sr-only" id="live" aria-live="polite"></div>
+
+  <!-- ================= 01 Landing ================= -->
   <main class="landing" id="screen-landing">
-    <section class="hero card">
-      <h1 class="display">Are you one of India's <span class="highlight">Top 1000</span> designers?</h1>
-      <div class="hero-foot">
-        <p>The list goes up on billboards across Mumbai and Delhi, and in front of 1270+ recruiters. Apply with your Figma files. It takes under 20 minutes.</p>
-        <button class="btn-green connect" type="button">
-          <svg width="12" height="18" viewBox="0 0 38 57" aria-hidden="true"><path fill="currentColor" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0zM0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0zM19 0v19h9.5a9.5 9.5 0 1 0 0-19H19zM0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5zM0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
-          Connect to Figma
-          <span aria-hidden="true">&rarr;</span>
-        </button>
+    <section class="card">
+      <div class="hero-copy">
+        <h1 class="display headline">
+          <span class="line"><span class="line-inner" style="--l:0">Are you one of</span></span>
+          <span class="line"><span class="line-inner" style="--l:1">India's <span class="highlight">Top 1000</span></span></span>
+          <span class="line"><span class="line-inner" style="--l:2">designers?</span></span>
+        </h1>
+        <div class="hero-bottom">
+          <p>The list goes up on billboards across Mumbai and Delhi, and in front of 1270+ recruiters. Apply with your Figma files — it takes under 20 minutes.</p>
+          <button class="btn-green connect" type="button">
+            <span class="idle" style="display:inline-flex;align-items:center;gap:12px">
+              <svg class="ico"><use href="#i-figma"/></svg>
+              See here <span class="sublabel">· Connect Figma</span>
+              <svg class="ico arrow"><use href="#i-arrow"/></svg>
+            </span>
+            <span class="busy"><span class="spinner"></span>Opening Figma…</span>
+          </button>
+        </div>
+        <p class="alert" id="landing-error" role="alert" hidden></p>
       </div>
-      <p class="alert" id="landing-error" role="alert" hidden style="margin-top:20px"></p>
     </section>
-    <section class="how" aria-labelledby="how-title">
-      <h2 id="how-title">How to apply</h2>
+
+    <section class="section" style="padding-top:24px">
+      <div class="section-head benefits-head"><h2>What you get if you make the list</h2></div>
+      <div class="card benefits reveal" id="benefits">
+        <div class="benefit">
+          <div class="benefit-top">
+            <div class="benefit-key"><b class="num" data-count="1" data-suffix="Cr+">1Cr+</b><span>views</span></div>
+            <div class="benefit-ill" data-src="/assets/benefits/billboard.svg"></div>
+          </div>
+          <h3>Your name on billboards</h3>
+          <p>1 crore+ people see the list on hoardings across Mumbai, Delhi and more.</p>
+        </div>
+        <div class="benefit">
+          <div class="benefit-top">
+            <div class="benefit-key"><b class="num" data-count="1270" data-suffix="+">1270+</b><span>recruiters</span></div>
+            <div class="benefit-ill" data-src="/assets/benefits/recruiters.svg"></div>
+          </div>
+          <h3>Recruiters hire from the list</h3>
+          <p>1270+ recruiters from top companies use it to find and reach out to talent.</p>
+        </div>
+        <div class="benefit">
+          <div class="benefit-top">
+            <div class="benefit-key"><b>LOR</b></div>
+            <div class="benefit-ill" data-src="/assets/benefits/lor.svg"></div>
+          </div>
+          <h3>Letter of Recommendation</h3>
+          <p>Plus a certificate you can share with any employer.</p>
+        </div>
+        <div class="benefit">
+          <div class="benefit-top">
+            <div class="benefit-key"><b>Trophy</b></div>
+            <div class="benefit-ill" data-src="/assets/benefits/trophy.svg"></div>
+          </div>
+          <h3>Trophy + interview training</h3>
+          <p>Shipped to you, with prep for design roles.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card companies reveal">
+      <div>
+        <h3>1270+ recruiters hire from this list</h3>
+        <small>Including teams from</small>
+      </div>
+      <div class="logos" id="logos">
+        <span class="wm oswald" style="--i:0">YOURSTORY</span>
+        <span class="wm w9" style="--i:1">TEDx</span>
+        <span class="wm w6" style="--i:2">Deloitte</span>
+        <span class="wm w7" style="--i:3">TCS</span>
+        <span class="wm w6" style="--i:4">Infosys</span>
+        <span class="wm w6" style="--i:5">Microsoft</span>
+      </div>
+    </section>
+
+    <section class="card strip" id="strip" aria-label="How to apply">
+      <h3>How to apply</h3>
       <ol>
-        <li>Connect Figma</li>
-        <li>Add up to 5 projects</li>
-        <li>We read your files</li>
-        <li>Answer 20 questions, about 20 min</li>
+        <li class="step"><span class="step-num" style="--i:0">1</span>Connect Figma</li>
+        <li aria-hidden="true"><svg class="ico step-arrow" style="--i:0"><use href="#i-arrow"/></svg></li>
+        <li class="step"><span class="step-num" style="--i:1">2</span>Paste up to 5 project links</li>
+        <li aria-hidden="true"><svg class="ico step-arrow" style="--i:1"><use href="#i-arrow"/></svg></li>
+        <li class="step"><span class="step-num" style="--i:2">3</span>We read your files</li>
+        <li aria-hidden="true"><svg class="ico step-arrow" style="--i:2"><use href="#i-arrow"/></svg></li>
+        <li class="step"><span class="step-num" style="--i:3">4</span>Answer 20 questions · ~20 min</li>
       </ol>
     </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Recognition that travels with you</h2><p>On your CV, LinkedIn, and in recruiter pipelines.</p></div>
+      <div class="card cert">
+        <div class="cert-copy reveal">
+          <p class="eyebrow">Your certificate</p>
+          <h3>Proof you can hand to any hiring manager.</h3>
+          <p>Every certificate carries a unique ID and issue date, signed by LearnTube's co-founders.</p>
+          <ul class="points" id="points">
+            <li><span class="check"><svg class="ico" style="--i:0"><use href="#i-check"/></svg></span><span class="t" style="--i:0">Unique certificate ID</span></li>
+            <li><span class="check"><svg class="ico" style="--i:1"><use href="#i-check"/></svg></span><span class="t" style="--i:1">Signed by both co-founders</span></li>
+            <li><span class="check"><svg class="ico" style="--i:2"><use href="#i-check"/></svg></span><span class="t" style="--i:2">Letter of Recommendation included</span></li>
+          </ul>
+        </div>
+        <div class="cert-stage">
+          <div class="cert-img" id="cert-img">
+            <img src="/assets/img/certificate.webp" width="1120" height="792" alt="Sample LearnTube certificate" loading="lazy">
+            <span class="seal-sweep" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Trusted by recruiters</h2><p>Shortlisted talent is reviewed for the signals recruiters care about.</p></div>
+      <div class="testimonials">
+        <div class="story reveal" id="story">
+          <img src="/assets/img/shweta.webp" alt="" loading="lazy">
+          <div class="big num" data-count="120" data-suffix="%">120%</div>
+          <p class="label">salary hike after being featured on LearnTube</p>
+          <div class="person"><b>Shweta Singh</b><span>Data Engineer, Baker Hughes</span></div>
+        </div>
+        <div class="quotes">
+          <figure class="card quote reveal" style="--i:0;margin:0">
+            <svg class="ico"><use href="#i-quote"/></svg>
+            <p>At Capgemini, we hire for capability, not noise. What excites us about LearnTube's Top 1000 of 2026 is that it highlights professionals who've tested themselves in real-world scenarios.</p>
+            <figcaption class="who"><img src="/assets/img/khushal.webp" alt="" loading="lazy"><div><b>Khushal Sahita</b><span>Talent Acquisition Consultant, Capgemini</span></div></figcaption>
+          </figure>
+          <figure class="card quote reveal" style="--i:1;margin:0">
+            <svg class="ico"><use href="#i-quote"/></svg>
+            <p>If you're on this list, you already stand out — it signals ambition and readiness to grow. We're looking for talent who can think independently and execute with ownership.</p>
+            <figcaption class="who"><img src="/assets/img/chandra.webp" alt="" loading="lazy"><div><b>Chandra K</b><span>AVP Talent Acquisition, Helius Technologies</span></div></figcaption>
+          </figure>
+          <figure class="card quote reveal" style="--i:2;margin:0">
+            <svg class="ico"><use href="#i-quote"/></svg>
+            <p>LearnTube's Top 1000 of 2026 surfaces professionals who don't just say they're ready — they've proven it. We look forward to meeting you!</p>
+            <figcaption class="who"><img src="/assets/img/mayuresh.webp" alt="" loading="lazy"><div><b>Mayuresh Marke</b><span>Assistant Manager HR &amp; Admin, ICICI Bank</span></div></figcaption>
+          </figure>
+          <figure class="card quote reveal" style="--i:3;margin:0">
+            <svg class="ico"><use href="#i-quote"/></svg>
+            <p>At Accenture, we want everyone to be a leader, own the results and grow with the company. Looking forward to meeting the winners!</p>
+            <figcaption class="who"><img src="/assets/img/ashrujita.webp" alt="" loading="lazy"><div><b>Ashrujita Das</b><span>Recruitment Specialist, Accenture</span></div></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="judges" style="padding-bottom:16px;scroll-margin-top:80px">
+      <div class="section-head"><h2>Who's behind the list</h2><p>Curated with rigorous, role-relevant evaluation signals.</p></div>
+      <div class="judges-row">
+        <div class="card judges-card reveal">
+          <p class="eyebrow">Judges</p>
+          <div class="judges" id="judges-list">
+            <div class="judge"><span class="judge-photo"><img src="/assets/img/ravi.webp" alt="" loading="lazy"></span><div><b>Ravi Garikipati</b><span>Ex-CTO, Flipkart</span></div></div>
+            <div class="judge"><span class="judge-photo"><img src="/assets/img/rohit.webp" alt="" loading="lazy"></span><div><b>Rohit Chadda</b><span>COO, Times Network</span></div></div>
+          </div>
+        </div>
+        <div class="card press-card reveal" style="--i:1">
+          <p class="eyebrow">Recognised in the real world</p>
+          <div class="press">
+            <span class="wm oswald">INDIA<br>TODAY</span>
+            <span class="wm w9" style="font-size:30px;letter-spacing:-1px">TEDx</span>
+            <span class="wm w8" style="font-size:26px">CNBC</span>
+            <span class="google"><small>Backed by</small><b>Google for Startups</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final reveal" id="final">
+      <p class="eyebrow">Applications close 11 December 2026</p>
+      <h2><span>Claim your spot on the list.</span></h2>
+      <p>Only 2,000 designers make the final round. Pick your level so you're judged against your peers.</p>
+      <div class="chips" id="chips" role="radiogroup" aria-label="Your level">
+        <span class="chip-pill" id="chip-pill" aria-hidden="true"></span>
+        <button class="chip" type="button" role="radio" aria-checked="false">Student</button>
+        <button class="chip" type="button" role="radio" aria-checked="false">Fresher</button>
+        <button class="chip" type="button" role="radio" aria-checked="false">Early career · 1–3 yrs</button>
+        <button class="chip" type="button" role="radio" aria-checked="true">Mid career · 3–7 yrs</button>
+        <button class="chip" type="button" role="radio" aria-checked="false">Senior · 7+ yrs</button>
+      </div>
+      <button class="btn-green connect" type="button">
+        <span class="idle" style="display:inline-flex;align-items:center;gap:10px">
+          <svg class="ico"><use href="#i-figma"/></svg>
+          <span style="font-weight:700">See here</span> <span class="sublabel" id="final-sublabel">· Connect Figma</span>
+          <svg class="ico arrow"><use href="#i-arrow"/></svg>
+        </span>
+        <span class="busy"><span class="spinner"></span>Opening Figma…</span>
+      </button>
+      <small>20 adaptive questions · under 20 minutes · read-only Figma access</small>
+    </section>
+
+    <footer class="foot">
+      <a class="logo" href="/"><img src="/assets/logo.png" alt="">LearnTube.ai</a>
+      <span>Evaluation is designed to be fair, category-wise, and role-relevant.</span>
+      <span>Need help? <a class="tlink" href="mailto:support@learntube.ai">Contact support</a></span>
+    </footer>
   </main>
 
-  <!-- 02 Connecting Figma -->
+  <!-- ================= 02 Connecting Figma ================= -->
   <main class="center" id="screen-connecting" hidden>
     <ol class="stepper" aria-label="Progress">
       <li class="active" aria-current="step"><span class="dot">1</span><span class="label">Connect Figma</span></li>
       <li><span class="dot">2</span><span class="label">Add projects</span></li>
       <li><span class="dot">3</span><span class="label">Take quiz</span></li>
     </ol>
-    <section class="auth card" aria-live="polite">
+    <section class="card auth waiting" id="connect-card">
       <div class="badges">
         <img src="/assets/learntube-badge.png" alt="LearnTube">
-        <span class="link-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <img src="/assets/figma-badge.svg" alt="Figma">
+        <span class="link-dots" aria-hidden="true"><i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i><i style="--d:3"></i><i style="--d:4"></i></span>
+        <span class="figma-wrap"><img src="/assets/figma-badge.svg" alt="Figma"></span>
       </div>
-      <h1 class="display" id="connect-title">Connect your Figma</h1>
-      <p class="sub" id="connect-sub"></p>
-      <button class="btn-green" id="connect-btn" type="button" style="width:100%;margin-top:28px">Connect to Figma <span aria-hidden="true">&rarr;</span></button>
-      <ul class="checklist" id="checklist">
+      <h1 class="display">Connecting to Figma...</h1>
+      <p class="sub">Finish signing in on the Figma tab we opened. We only ask to read files you choose to share.</p>
+      <ul class="checklist">
         <li id="c1"><span class="ring"></span>Opened Figma sign-in</li>
-        <li id="c2"><span class="ring"></span>You allowed access</li>
+        <li id="c2"><span class="ring"></span>Waiting for you to click Allow access</li>
         <li id="c3"><span class="ring"></span>Checking your account</li>
       </ul>
-      <p class="alert" id="connect-error" role="alert" hidden style="margin-top:16px"></p>
-      <p class="auth-foot" id="retry-foot">Stuck here? <button class="link-green" id="retry" type="button">Try connecting again</button></p>
+      <p class="alert" id="connect-error" role="alert" hidden></p>
+      <p class="auth-foot delayed" id="retry-foot">Tab didn't open? <a class="tlink" id="open-signin" href="#">Open Figma sign-in <svg class="ico" style="width:13px;height:13px;vertical-align:-2px"><use href="#i-ext"/></svg></a></p>
       <button class="cancel" id="cancel" type="button">Cancel</button>
     </section>
-    <p class="note">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      Read-only. We can't edit, comment on or delete anything in your Figma.
-    </p>
+    <p class="note"><svg class="ico" style="width:14px;height:14px"><use href="#i-lock"/></svg>Read-only. We can't edit, comment on or delete anything in your Figma.</p>
   </main>
 
-  <!-- 03 Figma connected -->
+  <!-- ================= 03 Figma connected ================= -->
   <main class="center" id="screen-connected" hidden>
     <ol class="stepper" aria-label="Progress">
       <li class="done"><span class="dot">1</span><span class="label">Connect Figma</span></li>
       <li class="active" aria-current="step"><span class="dot">2</span><span class="label">Add projects</span></li>
       <li><span class="dot">3</span><span class="label">Take quiz</span></li>
     </ol>
-    <section class="auth card">
+    <section class="card auth" id="connected-card">
       <div class="badges">
         <img src="/assets/learntube-badge.png" alt="LearnTube">
         <span class="link-done" aria-hidden="true"><span class="tick"></span></span>
         <img src="/assets/figma-badge.svg" alt="Figma">
       </div>
-      <h1 class="display" id="connected-title">You're connected.</h1>
-      <p class="sub">Next, add up to five projects you'd like us to build your quiz from.</p>
+      <h1 class="display title-swap">You're connected.</h1>
+      <p class="sub title-swap">Next, paste links to up to five projects you'd like us to build your quiz from.</p>
       <div class="account">
         <div class="account-head">
           <span class="avatar" id="acct-avatar" aria-hidden="true"></span>
@@ -296,19 +779,19 @@
             <p class="account-name" id="acct-name"></p>
             <p class="account-mail" id="acct-mail"></p>
           </div>
-          <span class="pill">Connected</span>
+          <span class="pill"><span class="pdot"></span>Connected</span>
         </div>
         <ul class="perm">
-          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read only the files you link</li>
-          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 3l4 4L7 21H3v-4z"/><path d="M3 3l18 18"/></svg>Can't edit, comment on or delete anything</li>
+          <li style="--i:0"><svg class="ico"><use href="#i-eye"/></svg>Read only the files you link</li>
+          <li style="--i:1"><svg class="ico"><use href="#i-pen-off"/></svg>Can't edit, comment on or delete anything</li>
         </ul>
       </div>
-      <button class="btn-green" id="to-projects" type="button">Add your projects <span aria-hidden="true">&rarr;</span></button>
-      <p class="auth-foot">Not you? <button class="link-green" id="switch-account" type="button">Use a different Figma account</button></p>
+      <button class="btn-green" id="to-projects" type="button"><span class="idle" style="display:inline-flex;align-items:center;gap:10px">Add your projects <svg class="ico arrow"><use href="#i-arrow"/></svg></span></button>
+      <p class="auth-foot">Not you? <button class="tlink" id="switch-account" type="button">Use a different Figma account</button></p>
     </section>
   </main>
 
-  <!-- 04 Add projects -->
+  <!-- ================= 04 Add projects ================= -->
   <main class="projects" id="screen-projects" hidden>
     <div class="projects-head">
       <div>
@@ -323,13 +806,12 @@
     </div>
 
     <div class="grid">
-      <section class="panel card" id="drop-target" aria-labelledby="projects-title">
+      <section class="card panel" id="drop-target" aria-labelledby="projects-title">
         <div class="panel-head">
           <h2 id="projects-title">Your projects</h2>
-          <span id="count" aria-live="polite">0 of 5 added</span>
+          <span class="counter"><span class="roll" id="count-roll"><span id="count">0</span></span> of 5 added</span>
         </div>
         <ul class="slots" id="slots"></ul>
-        <ul class="problems" id="problems" role="alert"></ul>
 
         <div class="upload" id="upload">
           <span><strong>Link not working, or a draft?</strong> Upload .fig files or a folder instead.</span>
@@ -341,31 +823,35 @@
           <input type="file" id="folder-input" webkitdirectory multiple hidden>
         </div>
 
+        <div class="panel-spacer"></div>
         <div class="panel-foot">
           <p>Add at least one. More projects make a fairer quiz.</p>
-          <button class="btn-green" id="build" type="button" disabled>Build my quiz <span aria-hidden="true">&rarr;</span></button>
+          <button class="btn-green" id="build" type="button" disabled>
+            <span class="idle" style="display:inline-flex;align-items:center;gap:10px">Build my quiz <svg class="ico arrow"><use href="#i-arrow"/></svg></span>
+            <span class="busy"><span class="spinner"></span>Building…</span>
+          </button>
         </div>
-        <p class="toast" id="toast" role="status" hidden></p>
       </section>
 
-      <aside class="panel card help" aria-labelledby="help-title">
+      <aside class="card panel help" aria-labelledby="help-title">
         <h2 id="help-title">How to copy a project link</h2>
-        <div class="mock" aria-hidden="true">
-          <div class="mock-bar"><span>Instamart-Checkout</span><span class="mock-share">Share</span></div>
-          <div class="mock-panel">
-            <span>Share this file</span>
-            <span class="mock-copy">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
-              Copy link
-            </span>
+        <div class="mock" id="mock" data-beat="1" aria-hidden="true">
+          <div class="mock-bar"><span>Instamart-Checkout</span><span class="who-dot"></span><span class="mock-share" id="mock-share">Share</span></div>
+          <div class="mock-dialog">
+            <div class="mock-row"><span>Share this file</span><span class="mock-copy" id="mock-copy"><svg class="ico"><use href="#i-link"/></svg>Copy link</span></div>
+            <div class="mock-access"><span><small>Who has access</small>Anyone</span><span>can view</span></div>
           </div>
+          <span class="mock-toast">Link copied</span>
+          <span class="ripple" id="ripple"></span>
+          <svg class="cursor" id="cursor" viewBox="0 0 14 18"><path d="M1 1l11 9.5H6.5L4 17z" fill="#0a1520" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
         </div>
-        <ol class="steps">
-          <li>Open the project file in Figma.</li>
-          <li>Click the blue Share button, top right.</li>
-          <li>In "Share this file", click Copy link. No need to change who has access.</li>
-          <li>Paste it into the box here.</li>
+        <ol class="steps" id="guide-steps">
+          <li data-beat="1"><span class="n">1</span>Open the project file in Figma.</li>
+          <li data-beat="2"><span class="n">2</span>Click the blue Share button, top right.</li>
+          <li data-beat="3"><span class="n">3</span>In “Share this file”, click Copy link.</li>
+          <li data-beat="4"><span class="n">4</span>Paste it into an empty slot here.</li>
         </ol>
+        <div class="panel-spacer"></div>
         <div class="tip">
           <h3>Working in a team file?</h3>
           <p>That's fine. Link it, and we'll ask which part was yours before the quiz starts.</p>
@@ -374,32 +860,57 @@
     </div>
   </main>
 
+  <div class="toast" id="toast" role="status"><span id="toast-text"></span><button type="button" id="toast-action" hidden>Undo</button></div>
+
   <script>
+    document.documentElement.classList.add("js");
     const CLIENT_ID = "gYHWlKvc4pow9JTnP3OOqY";
     const REDIRECT_URI = "https://top1000test.vercel.app/"; // must match the Figma app exactly
     const MAX_PROJECTS = 5;
     const MAX_UPLOAD_MB = 200;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const $ = (id) => document.getElementById(id);
-        const projects = []; // { id, source: "link" | "upload", name, meta, thumbnail?, key?, file? }
-    let user = null;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+    const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+    const projects = []; // { id, source, name, meta, key?, file?, readable }
 
-    /* ---------- Screens ---------- */
+    function announce(text) { $("live").textContent = text; }
 
+    /* ---------- Toast: slides up, auto-dismiss 5s, pauses on hover ---------- */
+    let toastTimer, toastAction;
+    function toast(text, actionLabel, action) {
+      $("toast-text").textContent = text;
+      $("toast-action").hidden = !action;
+      if (action) $("toast-action").textContent = actionLabel;
+      toastAction = action;
+      $("toast").classList.add("show");
+      armToast();
+    }
+    function armToast() { clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 5000); }
+    $("toast").addEventListener("mouseenter", () => clearTimeout(toastTimer));
+    $("toast").addEventListener("mouseleave", armToast);
+    $("toast-action").addEventListener("click", () => { $("toast").classList.remove("show"); toastAction && toastAction(); });
+
+    /* ---------- Sticky nav ---------- */
+    const nav = $("nav");
+    const onScroll = () => nav.classList.toggle("pinned", scrollY > 80);
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    /* ---------- Screens (crossfade) ---------- */
     const screens = ["landing", "connecting", "connected", "projects"];
     function show(name) {
-      for (const s of screens) $("screen-" + s).hidden = s !== name;
-      window.scrollTo(0, 0);
+      for (const s of screens) {
+        const el = $("screen-" + s);
+        el.hidden = s !== name;
+        el.classList.toggle("screen", s === name);
+      }
+      scrollTo(0, 0);
     }
+    function setCheck(id, state) { $(id).className = state; }
 
-    function setCheck(id, state) {
-      $(id).className = state; // "", "now" or "ok"
-    }
-
-    function initials(name) {
-      return (name || "?").split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-    }
-
+    function initials(name) { return (name || "?").split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase(); }
     function fillAvatar(el, u) {
       if (u.img_url) {
         const img = document.createElement("img");
@@ -412,84 +923,144 @@
       }
     }
 
-    /* ---------- Figma sign-in ---------- */
+    /* ---------- Count up (tabular figures, suffix at the end) ---------- */
+    function countUp(el) {
+      const target = Number(el.dataset.count), suffix = el.dataset.suffix || "";
+      if (reduced) return;
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / 1200);
+        const eased = 1 - Math.pow(2, -10 * t); // expo out
+        el.textContent = Math.round(target * (t === 1 ? 1 : eased)) + (t === 1 ? suffix : "");
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
 
+    /* ---------- Benefit illustrations: inline the SVGs, draw strokes, then fill ---------- */
+    async function loadIllustrations() {
+      await Promise.all([...document.querySelectorAll(".benefit-ill")].map(async (box) => {
+        try {
+          const svg = await (await fetch(box.dataset.src)).text();
+          box.innerHTML = svg;
+          box.querySelectorAll("path").forEach((p) => {
+            const fill = (p.getAttribute("fill") || "").toLowerCase();
+            if (/^#(8|6|7)[0-9a-f]{5}$/.test(fill) && fill !== "#ffffff") p.classList.add("accent");
+            try { const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; } catch {}
+          });
+        } catch {}
+      }));
+    }
+    function drawIllustration(box, delay) {
+      if (reduced) { box.classList.add("drawn"); return; }
+      setTimeout(() => {
+        box.classList.add("drawing");
+        setTimeout(() => box.classList.add("drawn"), 600);
+      }, delay);
+    }
+
+    /* ---------- Scroll reveals (once, threshold .2) ---------- */
+    const onView = (el, fn) => {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { io.disconnect(); fn(el); }
+      }, { threshold: 0.2 });
+      io.observe(el);
+    };
+    document.querySelectorAll(".reveal").forEach((el) => onView(el, () => el.classList.add("in")));
+    ["logos", "strip", "points", "judges-list", "final", "cert-img"].forEach((id) => onView($(id), (el) => el.classList.add("in")));
+
+    loadIllustrations().then(() => onView($("benefits"), () => {
+      document.querySelectorAll("#benefits [data-count]").forEach(countUp);
+      document.querySelectorAll(".benefit-ill").forEach((box, i) => drawIllustration(box, (i < 2 ? 1200 : 400) + i * 60));
+    }));
+    onView($("story"), (el) => {
+      countUp(el.querySelector("[data-count]"));
+      setTimeout(() => el.querySelector(".label").classList.add("in"), reduced ? 0 : 1000);
+    });
+
+    /* ---------- Level chips: one white pill slides between them ---------- */
+    const chips = [...document.querySelectorAll(".chip")];
+    function placePill(chip, animate) {
+      const pill = $("chip-pill");
+      if (!animate) pill.style.transition = "none";
+      pill.style.width = chip.offsetWidth + "px";
+      pill.style.height = chip.offsetHeight + "px";
+      pill.style.top = chip.offsetTop + "px";
+      pill.style.left = "0px";
+      pill.style.transform = "translateX(" + chip.offsetLeft + "px)";
+      if (!animate) { pill.offsetWidth; pill.style.transition = ""; }
+    }
+    function selectChip(chip, animate = true) {
+      chips.forEach((c) => c.setAttribute("aria-checked", c === chip));
+      placePill(chip, animate);
+      $("final-sublabel").textContent = "· " + chip.textContent.split(" · ")[0];
+      localStorage.setItem("top1000_level", chip.textContent);
+    }
+    chips.forEach((chip) => chip.addEventListener("click", () => selectChip(chip)));
+    chips.forEach((chip, i) => chip.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const next = chips[(i + (e.key === "ArrowRight" ? 1 : chips.length - 1)) % chips.length];
+      selectChip(next); next.focus();
+    }));
+    const savedLevel = chips.find((c) => c.textContent === localStorage.getItem("top1000_level"));
+    const initChips = () => { const c = savedLevel || chips.find((c) => c.getAttribute("aria-checked") === "true"); placePill(c, false); if (savedLevel) selectChip(savedLevel, false); };
+    document.fonts.ready.then(initChips);
+    addEventListener("resize", () => placePill(chips.find((c) => c.getAttribute("aria-checked") === "true"), false));
+
+    /* ---------- Figma sign-in (same tab) ---------- */
     function authUrl() {
       const state = crypto.randomUUID();
-      localStorage.setItem("figma_state", state); // shared by the sign-in tab and this one
+      localStorage.setItem("figma_state", state);
       return "https://www.figma.com/oauth?" + new URLSearchParams({
-        client_id: CLIENT_ID,
-        redirect_uri: REDIRECT_URI,
-        scope: "current_user:read file_content:read",
-        state,
-        response_type: "code",
+        client_id: CLIENT_ID, redirect_uri: REDIRECT_URI, scope: "current_user:read file_content:read", state, response_type: "code",
       });
     }
-
-    // Same-tab sign-in: the flow that already worked. Figma sends the user back to this page.
-    function startConnect() {
-      window.location.href = authUrl();
+    function startConnect(button) {
+      if (button) { button.classList.add("loading"); button.disabled = true; }
+      setTimeout(() => { location.href = authUrl(); }, reduced ? 0 : 240);
     }
-
-    // Step 1: the user sees what will happen, and only their click takes them to Figma.
-    function showConnectStep() {
-      $("connect-title").textContent = "Connect your Figma";
-      $("connect-sub").textContent = "We'll take you to Figma to allow read-only access, then bring you straight back here to add your projects.";
-      $("connect-btn").hidden = false;
-      $("connect-btn").disabled = false;
-      $("checklist").hidden = true;
-      $("retry-foot").hidden = true;
-      $("connect-error").hidden = true;
-      show("connecting");
-      $("connect-btn").focus();
-    }
-
-    $("connect-btn").addEventListener("click", () => {
-      $("connect-btn").disabled = true;
-      $("connect-btn").firstChild.textContent = "Opening Figma... ";
+    document.querySelectorAll(".connect").forEach((b) => b.addEventListener("click", () => startConnect(b)));
+    $("nav-signin").addEventListener("click", () => startConnect());
+    $("open-signin").addEventListener("click", (e) => { e.preventDefault(); startConnect(); });
+    $("switch-account").addEventListener("click", async () => {
+      $("connected-card").classList.add("leaving");
+      await sleep(240);
       startConnect();
     });
-    // One click: the landing button goes straight to Figma.
-    for (const b of [...document.querySelectorAll(".connect"), $("nav-signin")]) {
-      b.addEventListener("click", () => {
-        b.disabled = true;
-        startConnect();
-      });
-    }
-    $("switch-account").addEventListener("click", startConnect);
-    $("retry").addEventListener("click", startConnect);
-    $("cancel").addEventListener("click", () => show("landing"));
+    $("cancel").addEventListener("click", async () => {
+      $("connect-card").classList.add("leaving");
+      await sleep(240);
+      $("connect-card").classList.remove("leaving");
+      document.querySelectorAll(".connect").forEach((b) => { b.classList.remove("loading"); b.disabled = false; });
+      show("landing");
+    });
 
     async function finishSignIn({ code, state, error }) {
       const expected = localStorage.getItem("figma_state");
       localStorage.removeItem("figma_state");
-      setCheck("c1", "ok");
-      setCheck("c2", "ok");
-      setCheck("c3", "now");
-      $("connect-title").textContent = "Connecting to Figma...";
-      $("connect-sub").textContent = "Checking your Figma account. We only ask to read files you choose to share.";
-      $("connect-btn").hidden = true;
-      $("checklist").hidden = false;
-      $("retry-foot").hidden = true;
       show("connecting");
-
+      setCheck("c1", "ok");
+      setCheck("c2", "now");
+      setCheck("c3", "");
       const fail = (message) => {
-        setCheck("c3", "");
+        setCheck("c2", ""); setCheck("c3", "");
+        $("connect-card").classList.remove("waiting");
         $("connect-error").textContent = message;
         $("connect-error").hidden = false;
-        $("retry-foot").hidden = false;
+        $("retry-foot").classList.remove("delayed");
+        announce(message);
       };
-      if (error) return fail("Figma access wasn't allowed. Try again to connect.");
+      if (error) return fail("Figma access wasn't allowed. Open Figma sign-in to try again.");
       if (!expected || state !== expected) return fail("Sign in could not be verified. Please try again.");
-
+      await sleep(300);
+      setCheck("c2", "ok");
+      setCheck("c3", "now");
       try {
-        const response = await fetch("/api/token", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code }),
-        });
+        const response = await fetch("/api/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error);
+        setCheck("c3", "ok");
+        await sleep(400);
         onSignedIn(data.user);
       } catch (e) {
         fail(e.message || "Sign in failed. Please try again.");
@@ -497,7 +1068,6 @@
     }
 
     function onSignedIn(u) {
-      user = u;
       fillAvatar($("chip-avatar"), u);
       fillAvatar($("acct-avatar"), u);
       $("chip-name").textContent = u.handle;
@@ -506,180 +1076,218 @@
       $("nav-signin").hidden = true;
       $("user-chip").hidden = false;
       show("connected");
-      $("to-projects").focus();
+      announce("Connected to Figma");
+      setTimeout(() => $("to-projects").focus(), reduced ? 0 : 740);
     }
 
     function handleRedirect() {
-      const query = new URLSearchParams(window.location.search);
-      const code = query.get("code");
-      const error = query.get("error");
+      const query = new URLSearchParams(location.search);
+      const code = query.get("code"), error = query.get("error");
       if (!code && !error) return;
-      history.replaceState(null, "", window.location.pathname); // drop the code from the URL
+      history.replaceState(null, "", location.pathname);
       finishSignIn({ code, error, state: query.get("state") });
     }
 
-    /* ---------- Projects ---------- */
+    /* ---------- 04 Add projects ---------- */
+    $("to-projects").addEventListener("click", () => { show("projects"); renderSlots(); focusInput(); startDemo(); });
+    const focusInput = () => $("link-input") && $("link-input").focus();
 
-    $("to-projects").addEventListener("click", () => {
-      show("projects");
-      renderSlots();
-      $("link-input") && $("link-input").focus();
-    });
-
-    function addProblem(message) {
-      const li = document.createElement("li");
-      li.textContent = message;
-      $("problems").append(li);
-    }
-
-    function formatSize(bytes) {
-      return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+    function setCount(n) {
+      const roll = $("count-roll");
+      if ($("count").textContent === String(n)) return;
+      $("count").textContent = n;
+      roll.classList.remove("go"); roll.offsetWidth; roll.classList.add("go");
     }
 
     function shortLink(key, name) {
       return "figma.com/design/" + key.slice(0, 4) + ".../" + name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24);
     }
-
-    const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+    function formatSize(bytes) {
+      return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+    }
 
     function projectRow(p) {
       const li = document.createElement("li");
-      li.className = "project";
+      li.className = "project" + (p.fresh ? " new" : "");
+      p.fresh = false;
       const icon = document.createElement("span");
       icon.className = "project-icon";
       if (p.thumbnail) {
-        const img = document.createElement("img");
-        img.src = p.thumbnail;
-        img.alt = "";
-        icon.append(img);
+        const img = document.createElement("img"); img.src = p.thumbnail; img.alt = ""; icon.append(img);
       } else {
-        icon.innerHTML = p.source === "upload" ? "<b>.FIG</b>" : '<svg width="14" height="20" viewBox="0 0 38 57"><use href="#figma-mark"/></svg>';
+        icon.innerHTML = p.source === "upload" ? "<b>.FIG</b>" : '<svg class="ico"><use href="#i-figma"/></svg>';
       }
       const text = document.createElement("div");
       text.style.minWidth = "0";
       const name = document.createElement("p");
-      name.className = "project-name";
-      name.textContent = p.name;
-      name.title = p.name;
+      name.className = "project-name"; name.textContent = p.name; name.title = p.name;
       const meta = document.createElement("p");
       meta.className = "project-meta";
       meta.textContent = p.meta;
+      if (!p.readable) {
+        const fix = document.createElement("button");
+        fix.type = "button"; fix.className = "tlink"; fix.textContent = "How to fix";
+        fix.addEventListener("click", () => { $("help-title").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); toast("Open the file in Figma, check you can view it, then copy its link again."); });
+        meta.append("  ·  ", fix);
+      }
       text.append(name, meta);
       const pill = document.createElement("span");
-      pill.className = "pill check";
-      pill.textContent = p.source === "upload" ? "Uploaded" : "Readable";
+      pill.className = "pill" + (p.readable ? "" : " amber");
+      pill.innerHTML = p.readable ? '<svg class="ico" style="width:12px;height:12px;stroke-width:2.5"><use href="#i-check"/></svg>' : "";
+      pill.append(p.readable ? (p.source === "upload" ? "Uploaded" : "Readable") : "Can't read this file");
       const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "x";
-      remove.setAttribute("aria-label", "Remove " + p.name);
-      remove.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-      remove.addEventListener("click", () => {
-        projects.splice(projects.indexOf(p), 1);
-        renderSlots();
-        $("link-input") && $("link-input").focus();
-      });
+      remove.type = "button"; remove.className = "x"; remove.setAttribute("aria-label", "Remove " + p.name);
+      remove.innerHTML = '<svg class="ico"><use href="#i-x"/></svg>';
+      remove.addEventListener("click", () => removeProject(p, li));
       li.append(icon, text, pill, remove);
       return li;
     }
 
-    function renderSlots(keepValue = "") {
+    async function removeProject(p, li) {
+      const index = projects.indexOf(p);
+      li.style.maxHeight = li.offsetHeight + "px";
+      li.offsetWidth;
+      li.classList.add("removing");
+      await sleep(200);
+      projects.splice(index, 1);
+      renderSlots();
+      toast("Removed · " + p.name, "Undo", () => { projects.splice(Math.min(index, projects.length), 0, p); p.fresh = true; renderSlots(); });
+    }
+
+    let checking = null; // link being checked, shows a skeleton row
+    function renderSlots(keepValue = "", helper = "") {
       const slots = $("slots");
-      slots.replaceChildren(...projects.map(projectRow));
-      if (projects.length < MAX_PROJECTS) {
-        const li = document.createElement("li");
-        li.className = "entry";
-        li.id = "entry";
-        li.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#677380" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
+      const rows = projects.map(projectRow);
+      if (checking) {
+        const sk = document.createElement("li");
+        sk.className = "skeleton";
+        sk.innerHTML = '<span class="shimmer" style="width:44px;height:44px"></span><span>Checking file…</span>';
+        rows.push(sk);
+      }
+      slots.replaceChildren(...rows);
+      const used = projects.length + (checking ? 1 : 0);
+      if (used < MAX_PROJECTS) {
+        const wrap = document.createElement("li");
+        wrap.className = "entry-wrap";
+        wrap.innerHTML = '<div class="entry" id="entry"><svg class="ico"><use href="#i-link"/></svg>'
           + '<label class="sr-only" for="link-input">Figma file link</label>'
-          + '<input id="link-input" type="url" autocomplete="off" placeholder="Paste a Figma link, like figma.com/design/...">'
-          + '<button class="btn-paste" id="paste" type="button">Paste</button>';
-        slots.append(li);
-        for (let n = projects.length + 2; n <= MAX_PROJECTS; n++) {
-          const empty = document.createElement("li");
-          empty.className = "empty-slot";
-          empty.innerHTML = "<span>" + n + "</span><span>Optional</span>";
-          slots.append(empty);
+          + '<input id="link-input" type="url" autocomplete="off" placeholder="Paste a Figma link — figma.com/design/...">'
+          + '<button class="btn-paste" id="paste" type="button">Paste</button></div>';
+        if (helper) {
+          const h = document.createElement("p");
+          h.className = "helper"; h.id = "helper"; h.textContent = helper;
+          wrap.append(h);
+        }
+        slots.append(wrap);
+        for (let n = used + 2; n <= MAX_PROJECTS; n++) {
+          const li = document.createElement("li");
+          const empty = document.createElement("button");
+          empty.type = "button"; empty.className = "empty-slot";
+          empty.innerHTML = "<span>" + n + "</span><span>Optional</span><span class=\"plus\" aria-hidden=\"true\">+</span>";
+          empty.setAttribute("aria-label", "Add project " + n);
+          empty.addEventListener("click", focusInput);
+          li.append(empty);
+          slots.append(li);
         }
         const input = $("link-input");
         input.value = keepValue;
+        input.disabled = !!checking;
         input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addLinks(input.value); } });
-        input.addEventListener("paste", (e) => {
-          e.preventDefault();
-          addLinks(e.clipboardData.getData("text"));
-        });
+        input.addEventListener("paste", (e) => { e.preventDefault(); addLinks(e.clipboardData.getData("text")); });
         $("paste").addEventListener("click", async () => {
           try {
-            addLinks(await navigator.clipboard.readText());
+            const text = await navigator.clipboard.readText();
+            const btn = $("paste");
+            btn.textContent = "Pasted ✓"; btn.classList.add("done");
+            setTimeout(() => { if ($("paste")) { $("paste").textContent = "Paste"; $("paste").classList.remove("done"); } }, 1200);
+            addLinks(text);
           } catch {
-            input.focus();
-            addProblem("Your browser blocked reading the clipboard. Click the box and press Ctrl+V (or Cmd+V).");
+            focusInput();
+            toast("Your browser blocked the clipboard. Click the box and press Ctrl+V.");
           }
         });
       }
-      $("count").textContent = projects.length + " of " + MAX_PROJECTS + " added";
-      $("build").disabled = projects.length === 0;
-      $("upload").hidden = projects.length >= MAX_PROJECTS;
+      setCount(projects.length);
+      $("build").disabled = !projects.some((p) => p.readable);
+      $("upload").hidden = used >= MAX_PROJECTS;
+    }
+
+    function invalid(link, message) {
+      renderSlots(link, message);
+      const entry = $("entry");
+      entry.classList.add("bad");
+      if (!reduced) entry.classList.add("shake");
+      announce(message);
     }
 
     let adding = false;
     async function addLinks(text) {
       if (adding) return;
-      $("problems").replaceChildren();
-      $("toast").hidden = true;
       const links = [...new Set(String(text).split(/\s+/).filter(Boolean))];
       if (!links.length) return;
       adding = true;
-      const failed = [];
+      let leftover = "", helper = "";
       for (const link of links) {
-        if (projects.length >= MAX_PROJECTS) {
-          addProblem("You've added " + MAX_PROJECTS + " projects. Remove one to add another.");
-          break;
+        if (projects.length >= MAX_PROJECTS) { toast("You've added " + MAX_PROJECTS + " projects. Remove one to add another."); break; }
+        if (!/^(https?:\/\/)?(www\.)?figma\.com\/(file|design|proto)\/[A-Za-z0-9]+/.test(link)) {
+          leftover = (leftover ? leftover + " " : "") + link; helper = "That's not a Figma file link";
+          continue;
         }
-        const input = $("link-input");
-        input.value = link;
-        input.disabled = true;
-        $("entry").classList.add("busy");
-        $("paste").textContent = "Checking...";
+        $("entry").classList.add("ok");
+        $("link-input").value = link;
+        await sleep(160);
+        checking = link;
+        renderSlots();
         try {
-          if (!/figma\.com\/(file|design|proto)\//.test(link)) throw new Error("That isn't a Figma design file link. It should contain figma.com/design/.");
-          const response = await fetch("/api/file?url=" + encodeURIComponent(link));
+          const response = await fetch("/api/file?url=" + encodeURIComponent(link.startsWith("http") ? link : "https://" + link));
           const data = await response.json();
-          if (response.status === 401) throw new Error("Your Figma session ended. Use \"Sign in\" at the top to reconnect.");
-          if (!response.ok) throw new Error(data.error);
-          if (projects.some((p) => p.key === data.key)) throw new Error("\"" + data.name + "\" is already in your list.");
+          checking = null;
+          if (response.status === 401) throw Object.assign(new Error("Your Figma session ended. Use Sign in at the top to reconnect."), { soft: true });
+          if (response.status === 403 || response.status === 404) {
+            const key = (link.match(/\/(?:file|design|proto)\/([A-Za-z0-9]+)/) || [])[1] || "file";
+            const slug = (link.split("/")[5] || "").split("?")[0] || "Figma file";
+            projects.push({ id: "l-" + key, source: "link", key, name: decodeURIComponent(slug).replace(/-/g, " "), meta: shortLink(key, slug), readable: false, fresh: true });
+            announce("Can't read this file");
+            renderSlots();
+            continue;
+          }
+          if (!response.ok) throw Object.assign(new Error(data.error || "We couldn't open that file. Try again."), { soft: true });
+          if (projects.some((p) => p.key === data.key)) throw Object.assign(new Error("That file is already in your list."), { soft: true });
           const parts = [shortLink(data.key, data.name)];
           if (data.frames) parts.push(plural(data.frames.length, "frame"));
           if (data.components) parts.push(plural(data.components, "component"));
-          projects.push({ id: "l-" + data.key, source: "link", key: data.key, name: data.name, thumbnail: data.thumbnail, meta: parts.join("  ·  ") });
+          projects.push({ id: "l-" + data.key, source: "link", key: data.key, name: data.name, thumbnail: data.thumbnail, meta: parts.join("  ·  "), readable: true, fresh: true });
+          announce(data.name + " added");
+          renderSlots();
         } catch (e) {
-          failed.push(link);
-          addProblem(link.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48) + ": " + (e.message || "We couldn't open that file. Check the link and try again."));
+          checking = null;
+          leftover = link; helper = e.message;
+          renderSlots(link, helper);
         }
-        renderSlots();
       }
       adding = false;
-      renderSlots(failed[0] || "");
-      $("link-input") && $("link-input").focus();
+      if (helper === "That's not a Figma file link") invalid(leftover, helper);
+      else renderSlots(leftover, helper);
+      focusInput();
     }
 
     /* ---------- .fig uploads ---------- */
-
     function addUploads(files) {
-      $("problems").replaceChildren();
-      let skipped = 0;
+      let skipped = 0, added = 0;
       for (const file of files) {
         if (!file || !file.name.toLowerCase().endsWith(".fig")) { skipped++; continue; }
         const id = "u-" + [file.name, file.size, file.lastModified].join("-");
-        if (projects.some((p) => p.id === id)) { addProblem(file.name + " is already in your list."); continue; }
-        if (file.size > MAX_UPLOAD_MB * 1048576) { addProblem(file.name + " is larger than " + MAX_UPLOAD_MB + " MB."); continue; }
-        if (projects.length >= MAX_PROJECTS) { addProblem("Only " + MAX_PROJECTS + " projects fit. The rest weren't added."); break; }
+        if (projects.some((p) => p.id === id)) continue;
+        if (file.size > MAX_UPLOAD_MB * 1048576) { toast(file.name + " is larger than " + MAX_UPLOAD_MB + " MB."); continue; }
+        if (projects.length >= MAX_PROJECTS) { toast("Only " + MAX_PROJECTS + " projects fit. The rest weren't added."); break; }
         const folder = (file.webkitRelativePath || file.relativePath || "").split("/").slice(0, -1).join(" / ");
-        projects.push({ id, source: "upload", file, name: file.name.replace(/\.fig$/i, ""), meta: [".fig file", formatSize(file.size), folder].filter(Boolean).join("  ·  ") });
+        projects.push({ id, source: "upload", file, name: file.name.replace(/\.fig$/i, ""), meta: [".fig file", formatSize(file.size), folder].filter(Boolean).join("  ·  "), readable: true, fresh: true });
+        added++;
       }
-      if (skipped) addProblem(plural(skipped, "file") + " skipped. Only .fig files can be added.");
+      if (skipped) toast(plural(skipped, "file") + " skipped. Only .fig files can be added.");
+      if (added) announce(plural(added, "file") + " added");
       renderSlots();
     }
-
     async function readEntry(entry, path) {
       if (entry.isFile) {
         const file = await new Promise((resolve) => entry.file(resolve, () => resolve(null)));
@@ -693,42 +1301,69 @@
         if (!batch.length) break;
         children.push(...batch);
       }
-      return (await Promise.all(children.map((child) => readEntry(child, path + entry.name + "/")))).flat();
+      return (await Promise.all(children.map((c) => readEntry(c, path + entry.name + "/")))).flat();
     }
-
     const dropTarget = $("drop-target");
-    ["dragenter", "dragover"].forEach((type) => dropTarget.addEventListener(type, (e) => {
-      e.preventDefault();
-      $("upload").classList.add("over");
-    }));
+    ["dragenter", "dragover"].forEach((t) => dropTarget.addEventListener(t, (e) => { e.preventDefault(); $("upload").classList.add("over"); }));
     dropTarget.addEventListener("dragleave", (e) => { if (!dropTarget.contains(e.relatedTarget)) $("upload").classList.remove("over"); });
     dropTarget.addEventListener("drop", async (e) => {
       e.preventDefault();
       $("upload").classList.remove("over");
-      const entries = [...e.dataTransfer.items].map((item) => item.webkitGetAsEntry && item.webkitGetAsEntry()).filter(Boolean);
-      addUploads(entries.length ? (await Promise.all(entries.map((entry) => readEntry(entry, "")))).flat() : [...e.dataTransfer.files]);
+      const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+      addUploads(entries.length ? (await Promise.all(entries.map((en) => readEntry(en, "")))).flat() : [...e.dataTransfer.files]);
     });
-    window.addEventListener("dragover", (e) => e.preventDefault());
-    window.addEventListener("drop", (e) => e.preventDefault());
-
+    addEventListener("dragover", (e) => e.preventDefault());
+    addEventListener("drop", (e) => e.preventDefault());
     $("pick-files").addEventListener("click", () => $("file-input").click());
     $("pick-folder").addEventListener("click", () => $("folder-input").click());
     for (const input of [$("file-input"), $("folder-input")]) {
-      input.addEventListener("change", () => {
-        addUploads([...input.files]);
-        input.value = "";
-      });
+      input.addEventListener("change", () => { addUploads([...input.files]); input.value = ""; });
     }
 
-    $("build").addEventListener("click", () => {
-      $("toast").textContent = "Quiz building isn't connected yet. Your " + plural(projects.length, "project") + " are ready for it.";
-      $("toast").hidden = false;
+    $("build").addEventListener("click", async () => {
+      const b = $("build");
+      b.classList.add("loading");
+      await sleep(900);
+      b.classList.remove("loading");
+      toast("Quiz building isn't connected yet. Your " + plural(projects.filter((p) => p.readable).length, "project") + " are ready for it.");
     });
+
+    /* ---------- How-to demo: 6s loop, steps stay in sync, pause on hover ---------- */
+    let demoTimer = null, demoPaused = false;
+    const mock = $("mock");
+    const at = (el) => {
+      const m = mock.getBoundingClientRect(), r = el.getBoundingClientRect();
+      return [((r.left + r.width / 2 - m.left) / m.width * 100) + "%", ((r.top + r.height / 2 - m.top) / m.height * 100) + "%"];
+    };
+    function moveCursor(el) { const [x, y] = at(el); $("cursor").style.left = x; $("cursor").style.top = y; }
+    function click(el) {
+      const [x, y] = at(el), rp = $("ripple");
+      rp.style.left = x; rp.style.top = y;
+      rp.classList.remove("go"); rp.offsetWidth; rp.classList.add("go");
+    }
+    function beat(n) {
+      mock.dataset.beat = n;
+      document.querySelectorAll("#guide-steps li").forEach((li) => li.classList.toggle("on", Number(li.dataset.beat) === n));
+    }
+    async function runDemo() {
+      if (demoPaused || $("screen-projects").hidden) return;
+      beat(1); $("cursor").style.left = "70%"; $("cursor").style.top = "88%";
+      await sleep(700); moveCursor($("mock-share"));
+      await sleep(900); beat(2); click($("mock-share"));
+      await sleep(600); beat(3); moveCursor($("mock-copy"));
+      await sleep(1000); click($("mock-copy"));
+      await sleep(300); beat(4);
+    }
+    function startDemo() {
+      if (reduced) { mock.classList.add("final-frame"); mock.dataset.beat = "4"; return; }
+      clearInterval(demoTimer);
+      runDemo();
+      demoTimer = setInterval(runDemo, 6000);
+    }
+    mock.addEventListener("mouseenter", () => { demoPaused = true; });
+    mock.addEventListener("mouseleave", () => { demoPaused = false; });
 
     handleRedirect();
   </script>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs><g id="figma-mark" fill="#0a1520"><path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0zM0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0zM19 0v19h9.5a9.5 9.5 0 1 0 0-19H19zM0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5zM0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></g></defs>
-  </svg>
 </body>
 </html>
